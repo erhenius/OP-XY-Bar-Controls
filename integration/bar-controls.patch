@@ -1,0 +1,1070 @@
+diff --git a/sdk/include/opxy/bar_controls_input.hpp b/sdk/include/opxy/bar_controls_input.hpp
+new file mode 100644
+index 0000000..2665dd3
+--- /dev/null
++++ b/sdk/include/opxy/bar_controls_input.hpp
+@@ -0,0 +1,49 @@
++#pragma once
++
++namespace bar_controls {
++
++// Physical order is 1 through 9, then 0. Stock uses the same order for scale.
++inline unsigned accidental_index(unsigned key) {
++    constexpr unsigned char numbered[] = {27, 29, 31, 34, 36, 39, 41, 43, 46, 48};
++    for (unsigned i = 0; i < sizeof(numbered); ++i)
++        if (numbered[i] == key) return i;
++    return 10;
++}
++
++// Stock owns shorter patterns, including its original duplicate choices.
++// For upper pages repeat the corresponding bar of the first four-bar phrase.
++template <class Stock>
++unsigned grow(Stock& stock, bool duplicate) {
++    const unsigned track = stock.track();
++    if (track >= 16 || !stock.ready()) return 1;
++    const unsigned count = stock.bar_count(track);
++    if (count >= 1 && count < 4) return stock.original(duplicate);
++    if (count < 4 || count >= 8) return 1;
++    if (duplicate && !stock.copy_bar(track, count - 4, count)) return 1;
++    stock.set_count(track, count + 1);
++    stock.notify_track(track);
++    return 1;
++}
++
++template <class Stock>
++unsigned press(Stock& stock, bool shifted_dispatch) {
++    const unsigned key = stock.key();
++    if (key == 54) return grow(stock, shifted_dispatch); // BAR controller + key
++    const unsigned index = accidental_index(key);
++    if (index == 10 || !stock.bar_held()) return stock.original(shifted_dispatch);
++
++    const bool scale = shifted_dispatch || stock.shift_held();
++    // BAR alone reserves only the first eight keys for page navigation.
++    if (index >= 8 && !scale) return stock.original(false);
++
++    // Disarm only the automatic page advance on a short BAR release.
++    stock.cancel_bar_tap();
++    const unsigned track = stock.track();
++    if (track >= 16) return 1;
++    if (scale) return stock.original(false);
++
++    const unsigned count = stock.bar_count(track);
++    if (count <= 8 && index < count) stock.select_page(track, index);
++    return 1;
++}
++}
+diff --git a/sdk/include/opxy/bar_controls_view.hpp b/sdk/include/opxy/bar_controls_view.hpp
+new file mode 100644
+index 0000000..afff4ff
+--- /dev/null
++++ b/sdk/include/opxy/bar_controls_view.hpp
+@@ -0,0 +1,82 @@
++#pragma once
++
++namespace bar_controls {
++struct View {
++    unsigned count;
++    unsigned number; // One-based bar shown on this surface. Zero means there is nothing to draw.
++};
++
++inline View view(unsigned count, unsigned page) {
++    return count >= 1 && count <= 8 && page < count ? View{count, page + 1} : View{};
++}
++
++enum class Surface { strip, badge };
++
++template<class Transport>
++View surface_view(Transport& t, unsigned track, unsigned count, Surface surface) {
++    if (track >= 16 || count < 1 || count > 8) return {};
++    if (surface == Surface::badge && t.running()) {
++        const int ticks = t.pattern_ticks(track);
++        if (ticks < 0) return {};
++        constexpr unsigned ticks_per_bar = 16u * 480u;
++        return view(count, static_cast<unsigned>(ticks) / ticks_per_bar);
++    }
++    return view(count, t.edit_page(track));
++}
++
++inline bool communication(unsigned page) {
++    return page == 42 || page == 67;
++}
++
++inline bool visible(unsigned primary, unsigned secondary, bool loaded, bool loading) {
++    return loaded && !loading && !communication(primary) && !communication(secondary);
++}
++
++template<class Painter>
++void fill(Painter& p, int left, int top, int right, int bottom, unsigned color) {
++    for (int y = top; y <= bottom; ++y) p.span(left, right, y, color);
++}
++
++// Each set bit is a 2 x 2 pixel block. Submit adjacent blocks as one span.
++template<class Painter>
++void glyph(Painter& p, int center_x, int center_y, unsigned digit, unsigned ink) {
++    static const unsigned char rows[8][5] = {
++        {2,6,2,2,7}, {7,1,7,4,7}, {7,1,7,1,7}, {5,5,7,1,1},
++        {7,4,7,1,7}, {7,4,7,5,7}, {7,1,2,2,2}, {7,5,7,5,7}
++    };
++    if (digit < 1 || digit > 8) return;
++    const int left = center_x - 3;
++    for (int y = 0; y < 5; ++y) {
++        const unsigned bits = rows[digit - 1][y];
++        for (int x = 0; x < 3;) {
++            if (!(bits & (4u >> x))) { ++x; continue; }
++            const int first = x++;
++            while (x < 3 && (bits & (4u >> x))) ++x;
++            const int top = center_y - 5 + 2 * y;
++            fill(p, left + 2 * first, top, left + 2 * x - 1, top + 1, ink);
++        }
++    }
++}
++
++template<class Painter>
++void badge(Painter& p, View v) {
++    if (!v.number) return;
++    fill(p, 463, 158, 473, 172, 0xff171717u);
++    glyph(p, 468, 165, v.number, 0xffffffffu);
++}
++
++template<class Painter>
++void strip(Painter& p, View v) {
++    if (!v.number) return;
++    // bar.svg on 1.2.1: bar1..4 occupy x82.4..237.6, y43..78.2.
++    // The neighboring stock scale and grid dividers start at x240 and y80.5.
++    fill(p, 82, 42, 238, 79, 0xff171717u);
++    for (unsigned i = 0; i < 8; ++i) {
++        const int cx = 92 + 19 * int(i);
++        const bool selected = i + 1 == v.number;
++        if (selected) fill(p, cx - 7, 52, cx + 7, 68, 0xffeeeeeeu);
++        const unsigned ink = selected ? 0xff101010u : (i < v.count ? 0xffeeeeeeu : 0xff606060u);
++        glyph(p, cx, 60, i + 1, ink);
++    }
++}
++}
+diff --git a/sdk/platform/opxy-1.2.1/bar_controls.cpp b/sdk/platform/opxy-1.2.1/bar_controls.cpp
+new file mode 100644
+index 0000000..8c4b52e
+--- /dev/null
++++ b/sdk/platform/opxy-1.2.1/bar_controls.cpp
+@@ -0,0 +1,59 @@
++#include "stock.hpp"
++#include "note_container.hpp"
++bool bar_edit_page(unsigned,unsigned,opxy::platform::notes::Container*);
++#include <opxy/bar_controls_input.hpp>
++
++using opxy::u32;
++using opxy::u8;
++
++extern "C" {
++u32 sdk_bar_press(void*, const u32*) __asm__("sdk_bar_press");
++u32 sdk_bar_shift_press(void*, const u32*) __asm__("sdk_bar_shift_press");
++u32 sdk_bar_stock_press(void*, const u32*) __asm__("sdk_bar_stock_press");
++u32 sdk_bar_stock_shift_press(void*, const u32*) __asm__("sdk_bar_stock_shift_press");
++}
++
++namespace {
++using namespace opxy::platform;
++
++struct BarPanel {
++    void* controller;
++    const u32* event;
++    u32 key() const { return event[0]; }
++    bool bar_held() const { return stock<u32(u32)>(0x8d5b7d7c)(25) != 0; }
++    void cancel_bar_tap() { static_cast<u8*>(controller)[8] = 0; }
++    u32 track() const { return byte(kSelectedTrack); }
++    bool shift_held() const { return opxy::platform::shift_held(); }
++    u32 bar_count(u32 t) const { return stock<u32(u32)>(0x8d585fe4)(t); }
++    bool ready() const { return !word(0x840a0528) && word(0x840a0524); }
++    bool copy_bar(u32 t, u32 source, u32 destination) {
++        stock<void(u32, u32)>(0x8d5819cc)(t, source);
++        return stock<u32(u32, u32)>(0x8d582680)(t, destination) != 0;
++    }
++    void set_count(u32 t, u32 count) { stock<void(u32, u32)>(0x8d587508)(t, count); }
++    void notify_track(u32 t) { stock<void(u32, u32)>(0x8d592190)(0x860c6adc, t); }
++    void select_page(u32 t, u32 page) {
++        if (t<8 && !byte(kPlaying) && !byte(kPlaying+1) && !word(0x840a0528)) {
++            auto* selected=stock<notes::Container*(u32,u32)>(0x8d5875c8)(t,1);
++            if (selected && bar_edit_page(t,page,selected))
++                stock<void(u32)>(0x8d587668)(t); // Same dirty notification as stock step insertion.
++        }
++        stock<void(u32, u32)>(0x8d587458)(t, page);
++        if (byte(kPlaying) || byte(kPlaying + 1)) *at<volatile u8>(kPlaying + 0x17) = 0;
++    }
++    u32 original(bool shifted) const {
++        return shifted ? sdk_bar_stock_shift_press(controller, event)
++                       : sdk_bar_stock_press(controller, event);
++    }
++};
++}
++
++u32 sdk_bar_press(void* controller, const u32* event) {
++    BarPanel panel = {controller, event};
++    return bar_controls::press(panel, false);
++}
++
++u32 sdk_bar_shift_press(void* controller, const u32* event) {
++    BarPanel panel = {controller, event};
++    return bar_controls::press(panel, true);
++}
+diff --git a/sdk/platform/opxy-1.2.1/bar_controls_display.cpp b/sdk/platform/opxy-1.2.1/bar_controls_display.cpp
+new file mode 100644
+index 0000000..54cc447
+--- /dev/null
++++ b/sdk/platform/opxy-1.2.1/bar_controls_display.cpp
+@@ -0,0 +1,75 @@
++#include "stock.hpp"
++#include <opxy/bar_controls_view.hpp>
++
++using namespace opxy;
++using namespace opxy::platform;
++
++extern "C" {
++void sdk_bar_draw_strip(void*, u32) __asm__("sdk_bar_draw_strip");
++void sdk_bar_finish_frame(u32) __asm__("sdk_bar_finish_frame");
++}
++
++namespace {
++struct Pixels {
++    void span(int x0, int x1, int y, u32 ink) {
++        i32 a[2] = {x0*1024, y*1024}, b[2] = {x1*1024, y*1024};
++        stock<void(i32*,i32*,const u32*)>(0x8d51f97e)(a,b,&ink);
++    }
++};
++
++struct TransportView {
++    bool running() const { return byte(kPlaying) || byte(kPlaying + 1); }
++    i32 pattern_ticks(u32 track) const {
++        // The step LEDs at 8c0909a0 use this same track clock even when the
++        // editor is pinned. The stock accessor resolves its track instance.
++        return stock<i32(u32, u32)>(0x8d592a94)(0x860c6adc, track);
++    }
++    u32 edit_page(u32 track) const { return stock<u32(u32)>(0x8d585fb4)(track); }
++};
++
++bar_controls::View current(bar_controls::Surface surface) {
++    const u32 track = byte(kSelectedTrack);
++    if (track >= 16 || !bar_controls::visible(word(0x84053434), word(0x84053438),
++                                              word(0x840a0524) != 0, word(0x840a0528) != 0))
++        return {};
++    const u32 count = stock<u32(u32)>(0x8d585fe4)(track);
++    TransportView transport;
++    return bar_controls::surface_view(transport, track, count, surface);
++}
++}
++
++void sdk_bar_draw_strip(void* panel, u32 mode) {
++    stock<void(void*, u32)>(0x8d51fe1c)(panel, mode);
++    Pixels pixels;
++    bar_controls::strip(pixels, current(bar_controls::Surface::strip));
++}
++
++void sdk_bar_finish_frame(u32 mode) {
++    Pixels pixels;
++    bar_controls::badge(pixels, current(bar_controls::Surface::badge));
++    stock<void(u32)>(0x8d51f3a8)(mode);
++}
++
++#include "bar_note_display.hpp"
++
++extern "C" const notes::Container* sdk_bar_step_notes(u32,u32) __asm__("sdk_bar_step_notes");
++const notes::Container* sdk_bar_step_notes(u32 track,u32 mode) {
++    const auto* resident=stock<const notes::Container*(u32,u32)>(0x8d5875c8)(track,mode);
++    static bar_dense::Image image;
++    return bar_display::snapshot(track,resident,image);
++}
++
++extern "C" void sdk_bar_roll_notes(void*,u32,const bar_display::Pattern*,u32,u32)
++    __asm__("sdk_bar_roll_notes");
++void sdk_bar_roll_notes(void* geometry,u32 track,const bar_display::Pattern* pattern,u32 arg4,u32 arg5) {
++    const auto render=stock<void(void*,u32,const bar_display::Pattern*,u32,u32)>(0x8d55c050);
++    static bar_dense::Image image;
++    if (!pattern || bar_display::snapshot(track,&pattern->notes,image)!=&image.base) {
++        render(geometry,track,pattern,arg4,arg5);
++        return;
++    }
++    static bar_display::Pattern scratch;
++    __builtin_memcpy(scratch.prefix,pattern->prefix,sizeof scratch.prefix);
++    __builtin_memcpy(scratch.suffix,pattern->suffix,sizeof scratch.suffix);
++    bar_display::roll(image,scratch.notes,[&] {render(geometry,track,&scratch,arg4,arg5);});
++}
+diff --git a/sdk/platform/opxy-1.2.1/bar_controls_hooks.s b/sdk/platform/opxy-1.2.1/bar_controls_hooks.s
+new file mode 100644
+index 0000000..fe00763
+--- /dev/null
++++ b/sdk/platform/opxy-1.2.1/bar_controls_hooks.s
+@@ -0,0 +1,34 @@
++/* Original BAR controller entries. Each gateway replays eight overwritten
++ * bytes. P0 is caller-saved and is not read by either continuation. */
++.section .text
++.align 2
++.global sdk_bar_stock_press
++.type sdk_bar_stock_press, STT_FUNC
++sdk_bar_stock_press:
++    LINK 0;
++    [--SP] = (R7:6, P5:4);
++    P4 = R1;
++    P0.H = 0x8c08; P0.L = 0x4264;
++    JUMP (P0);
++.size sdk_bar_stock_press, .-sdk_bar_stock_press
++
++.global sdk_bar_stock_shift_press
++.type sdk_bar_stock_shift_press, STT_FUNC
++sdk_bar_stock_shift_press:
++    P1 = R1;
++    LINK 0;
++    [--SP] = (R7:7, P5:5);
++    P0.H = 0x8c08; P0.L = 0x44b4;
++    JUMP (P0);
++.size sdk_bar_stock_shift_press, .-sdk_bar_stock_shift_press
++
++/* Replay the 1.2.1 deserializer's eight entry bytes before forwarding. */
++.global sdk_bar_dense_stock_load
++.type sdk_bar_dense_stock_load, STT_FUNC
++sdk_bar_dense_stock_load:
++    LINK 32;
++    [--SP] = (R7:4, P5:3);
++    R2 = FP;
++    P0.H = 0x8d59; P0.L = 0x9b18;
++    JUMP (P0);
++.size sdk_bar_dense_stock_load, .-sdk_bar_dense_stock_load
+diff --git a/sdk/platform/opxy-1.2.1/bar_dense_probe.cpp b/sdk/platform/opxy-1.2.1/bar_dense_probe.cpp
+new file mode 100644
+index 0000000..8dc2477
+--- /dev/null
++++ b/sdk/platform/opxy-1.2.1/bar_dense_probe.cpp
+@@ -0,0 +1,227 @@
++// dev.7 qualification of the stock playback reader. Project files are read only.
++#include "bar_edit.hpp"
++#include "stock.hpp"
++using namespace opxy;
++using namespace opxy::platform;
++using bar_dense::Image;
++using opxy::platform::notes::Container;
++
++extern "C" {
++u32 sdk_bar_dense_load(u8*,const char*) __asm__("sdk_bar_dense_load");
++u32 sdk_bar_dense_stock_load(u8*,const char*) __asm__("sdk_bar_dense_stock_load");
++void* sdk_bar_dense_clock(void*) __asm__("sdk_bar_dense_clock");
++}
++
++namespace {
++struct Probe {
++    Image image;
++    bar_edit::State edit;
++    const Container* owner;
++    u32 revision;
++    bool checked;
++};
++struct ProjectBank {
++    const u8* project;
++    Probe tracks[8];
++    void clear() {
++        for (auto& track : tracks) {
++            track.owner=nullptr;
++            track.edit.enabled=false;
++            track.edit.count=0;
++            track.checked=false;
++        }
++    }
++};
++ProjectBank banks[2]; // Pending and playing projects have separate views.
++ProjectBank* find_bank(const void* project) {
++    for (auto& bank : banks) if (bank.project==project) return &bank;
++    return nullptr;
++}
++u8* track_pattern(void* project,unsigned track) {
++    return static_cast<u8*>(project)+0xd7c+track*0x53f44;
++}
++
++unsigned fixture_rows(const char* path) {
++    if (!path) return 0;
++    unsigned n = 0, start = 0;
++    while (n < 256 && path[n]) {
++        if (path[n] == '/') start = n + 1;
++        ++n;
++    }
++    if (n == 256 || n - start != 7) return 0;
++    const char* s = path + start;
++    if (s[0] != 'N' || s[4] != '.' || s[5] != 'x' || s[6] != 'y') return 0;
++    if (s[1] == 'E' && s[2] == 'D' && s[3] == '1') return 121;
++    if (s[1] == '1' && s[2] == '2' && s[3] == '1') return 1;
++    if (s[1] == '2' && s[2] == '4' && s[3] == '0') return 120;
++    return 0;
++}
++
++void activate(Probe& probe, u8* project, const char* path) {
++    const unsigned rows = fixture_rows(path);
++    if (!rows) return;
++    u8* pattern = project + 0xd7c + 3*0x53f44;
++    if (*reinterpret_cast<const u32*>(pattern+0x53f40)!=1 || pattern[0]!=128) return;
++    auto* source = reinterpret_cast<const Container*>(pattern+0x457c);
++    if (bar_dense::build(probe.image,*source,rows == 121 ? 1 : rows)) {
++        probe.edit.enabled = rows == 121;
++        probe.edit.limit = 1;
++        probe.checked = false;
++        probe.owner = source;
++    }
++}
++}
++
++u32 sdk_bar_dense_load(u8* project,const char* path) {
++    // Stock deserializes into its pending buffer. An address reused for
++    // another song must lose its old view, also on a failed/partial load.
++    ProjectBank* dest = nullptr;
++    const Address active = word(0x840a0524);
++    for (auto& probe : banks) {
++        if (probe.project == project) { dest = &probe; break; }
++        if (!dest && reinterpret_cast<Address>(probe.project) != active) dest = &probe;
++        if (!probe.project) dest = &probe;
++    }
++    if (dest) dest->clear();
++    const u32 ok = sdk_bar_dense_stock_load(project,path);
++    if (ok && project && dest && reinterpret_cast<Address>(project) != active) {
++        dest->project = project;
++        activate(dest->tracks[3],project,path);
++    }
++    return ok;
++}
++
++void* sdk_bar_dense_clock(void* clock) {
++    auto* src = stock<Container*(void*)>(0x8d5ab800)(clock);
++    auto* bank=find_bank(reinterpret_cast<const void*>(word(0x840a0524)));
++    if (!src || !bank || word(0x840a0528)) return src;
++    for (auto& p : bank->tracks) {
++        if (!p.owner || p.owner != src) continue;
++        if (p.edit.enabled) {
++            if (!p.edit.count) return src;
++            if (!p.checked || !bar_edit::current(p.image,*src,p.edit)) {
++                p.checked=bar_edit::project_view(p.image,*src,p.edit);
++                if (!p.checked) return src;
++            }
++            return &p.image;
++        }
++        if (src->count != 120) return src;
++        const u32 revision = word(0x840a0530);
++        if (!p.checked || p.revision != revision) {
++            if (!bar_dense::rows_match(*src,p.image)) { p.owner=nullptr; return src; }
++            p.revision = revision;
++            p.checked = true;
++        }
++        return &p.image;
++    }
++    return src;
++}
++
++bool bar_edit_page(unsigned track, unsigned page, Container* selected) {
++    if (track>=8) return false;
++    const Address active=word(0x840a0524);
++    if (!selected || !active) return false;
++    // An ordinary eight-bar, single-pattern instrument track can opt in when it fills.
++    // Page presses in other layouts do not assign or reuse pattern storage.
++    auto* project=reinterpret_cast<u8*>(active);
++    auto* pattern=track_pattern(project,track);
++    if (selected!=reinterpret_cast<Container*>(pattern+0x457c)) return false;
++    ProjectBank* bank=find_bank(project);
++    if (!bank && !word(0x840a0528)) {
++        for (auto& candidate:banks) if (!candidate.project) {
++            candidate.project=project;
++            bank=&candidate;
++            break;
++        }
++    }
++    Probe* owner=bank ? &bank->tracks[track] : nullptr;
++    if (owner && !owner->owner && selected->count==120 && pattern[0]==128 &&
++        *reinterpret_cast<const u32*>(pattern+0x53f40)==1 && bar_dense::clearable(*selected)) {
++        owner->owner=selected;
++        owner->edit.count=0;
++        owner->edit.limit=120;
++        owner->edit.enabled=true;
++        owner->checked=false;
++    }
++    if (!owner || !owner->edit.enabled || owner->owner!=selected) return false;
++    // A dev.8 take keeps its original layout until a full bank needs more room.
++    if (owner->edit.limit==1 && owner->edit.count==1 && selected->count==120 &&
++        !bar_edit::on_page(owner->edit.parked[0],page) && bar_dense::clearable(*selected))
++        owner->edit.limit=120;
++    if (!bar_edit::select(owner->edit,*selected,page,owner->image)) return false;
++    owner->checked=false;
++    return true;
++}
++
++// Return the row count, or -1 for a project without an edit bank.
++int bar_edit_saved(void* project,u8* out,unsigned* limit=nullptr,unsigned track=3) {
++    ProjectBank* bank=find_bank(project);
++    if (!bank || !project || track>=8) return -1;
++    const Probe& p=bank->tracks[track];
++    if (!p.edit.enabled || !p.owner) return -1;
++    if (limit) *limit=p.edit.limit;
++    for (unsigned i=0;i<p.edit.count;++i) {
++        const u8* row=reinterpret_cast<const u8*>(&p.edit.parked[i]);
++        for (unsigned j=0;j<11;++j) out[i*12+j]=row[j];
++        out[i*12+11]=0;
++    }
++    return int(p.edit.count);
++}
++void bar_edit_loaded(void* project,const u8* bytes,unsigned length,unsigned limit=1,unsigned track=3) {
++    if (!project || track>=8 || (limit!=1 && limit!=120) || length%12 || length>limit*12) return;
++    auto* pattern=track_pattern(project,track);
++    if (*reinterpret_cast<const u32*>(pattern+0x53f40)!=1 || pattern[0]!=128) return;
++    auto* c=reinterpret_cast<Container*>(pattern+0x457c);
++    bool used[120];
++    if (!bar_dense::valid(*c,used)) return;
++    int previous=-1;
++    for (unsigned pos=0;pos<length;pos+=12) {
++        bar_dense::Note note;
++        __builtin_memcpy(&note,bytes+pos,12);
++        if (!bar_edit::supported(note) || note.padding || note.position<previous) return;
++        previous=note.position;
++    }
++    ProjectBank* bank=find_bank(project);
++    if (!bank) return;
++    Probe& p=bank->tracks[track];
++    if (length) __builtin_memcpy(p.edit.parked,bytes,length);
++    p.edit.count=length/12;
++    p.edit.limit=limit;
++    p.edit.enabled=true;
++    p.owner=c;
++    p.checked=false;
++}
++extern "C" void sdk_bar_forget_active() __asm__("sdk_bar_forget_active");
++void sdk_bar_forget_active() {
++    if (word(0x840a0528)) return;
++    const Address active=word(0x840a0524);
++    auto* bank=find_bank(reinterpret_cast<const void*>(active));
++    if (bank) bank->clear();
++}
++
++// Both project initializers reach this first slot-constructor call only after
++// the stock loading guard. Preserve the original five constructor arguments.
++extern "C" u32 sdk_bar_new_slots(u32,u32,u32,u32,u32) __asm__("sdk_bar_new_slots");
++u32 sdk_bar_new_slots(u32 a,u32 b,u32 c,u32 d,u32 e) {
++    sdk_bar_forget_active();
++    return stock<u32(u32,u32,u32,u32,u32)>(0x8fed52b4)(a,b,c,d,e);
++}
++
++namespace bar_display {
++// GUI readers supply separate storage. Never publish their snapshot into the
++// scheduler cache or exchange editor slots while the transport is running.
++const Container* snapshot(unsigned track,const Container* resident,Image& storage) {
++    if (!resident || track>=8 || word(0x840a0528)) return resident;
++    const auto* active=reinterpret_cast<const void*>(word(0x840a0524));
++    const ProjectBank* bank=active ? find_bank(active) : nullptr;
++    if (!bank) return resident;
++    const Probe& p=bank->tracks[track];
++    if (p.owner!=resident || !p.edit.enabled || !p.edit.count ||
++        p.edit.count>opxy::platform::notes::capacity) return resident;
++    bool used[opxy::platform::notes::capacity];
++    if (!bar_dense::valid(*resident,used)) return resident;
++    for (unsigned n=0;n<p.edit.count;++n) storage.more[n].note=p.edit.parked[n];
++    bar_dense::merge(storage,*resident,p.edit.count);
++    return &storage.base;
++}
++}
+diff --git a/sdk/platform/opxy-1.2.1/bar_dense_view.hpp b/sdk/platform/opxy-1.2.1/bar_dense_view.hpp
+new file mode 100644
+index 0000000..2de84e4
+--- /dev/null
++++ b/sdk/platform/opxy-1.2.1/bar_dense_view.hpp
+@@ -0,0 +1,82 @@
++// Playback-only projection. The stock scheduler reads metadata where slot 120
++// would normally begin, then reads a slot as base + index * 16.
++#pragma once
++#include "note_container.hpp"
++
++namespace bar_dense {
++using namespace opxy;
++using namespace opxy::platform::notes;
++
++struct Image {
++    Container base;
++    u8 gap[8];
++    Slot more[120];
++    Slot& slot(int i) { return i < 120 ? base.slots[i] : more[i - 121]; }
++};
++static_assert(__builtin_offsetof(Image, more) == 121 * sizeof(Slot), "metadata must occupy its own slot");
++static_assert(sizeof(Image) == 3856, "update probe budget");
++
++// All resident onsets are unique, so stock may choose any physical slot order.
++inline Note resident(unsigned i, unsigned extras) {
++    const u8 pitches[] = {48, 52, 55, 59};
++    return {int(i / 4 * 480 + i % 4 * 8), 168, pitches[i % 4],
++            static_cast<u8>(i == 0 && extras == 120 ? 80 : 72), 0, 0};
++}
++inline Note marker(unsigned i) {
++    if (!i) return {32 * 480, 720, 84, 100, 0, 0};
++    if (i == 119) return {127 * 480, 240, 96, 100, 0, 0};
++    const unsigned k = i - 1;
++    return {int((48 + k / 2) * 480 + (k % 2) * 8), 200,
++            static_cast<u8>(k % 2 ? 62 : 55), 82, 0, 0};
++}
++inline bool equal(const Note& a, const Note& b) {
++    return a.position == b.position && a.length == b.length && a.pitch == b.pitch &&
++           a.velocity == b.velocity && a.flags == b.flags;
++}
++inline bool rows_match(const Container& src, const Image& dst) {
++    if (src.count != 120) return false;
++    // Base payloads keep their original physical indices in the projection.
++    for (unsigned i = 0; i < 120; ++i) {
++        const Note& a = src.slots[i].note;
++        const Note& b = dst.base.slots[i].note;
++        if (!equal(a, b)) return false;
++    }
++    return true;
++}
++
++inline void merge(Image& dst,const Container& src,unsigned rows) {
++    dst.base = src;
++    int a = src.head, prev = -1;
++    unsigned b = 0;
++    while (a >= 0 || b < rows) {
++        int id;
++        if (a >= 0 && (b == rows || src.slots[a].note.position <= dst.more[b].note.position)) {
++            id = a;
++            a = src.slots[a].next;
++        } else {
++            id = int(b++) + 121;
++        }
++        dst.slot(id).previous = prev;
++        if (prev >= 0) dst.slot(prev).next = id;
++        else dst.base.head = id;
++        prev = id;
++    }
++    if (prev >= 0) dst.slot(prev).next = -1;
++    dst.base.tail = prev;
++    dst.base.free = -1;
++    dst.base.count = src.count + rows;
++}
++
++inline bool build(Image& dst, const Container& src, unsigned rows) {
++    bool used[capacity];
++    if ((rows != 1 && rows != 120) || src.count != 120 || !valid(src, used)) return false;
++    unsigned n = 0;
++    for (int i = src.head; i != -1; i = src.slots[i].next) {
++        if (!equal(src.slots[i].note, resident(n++, rows))) return false;
++    }
++    for (unsigned i = 0; i < rows; ++i) dst.more[i].note = marker(i);
++
++    merge(dst,src,rows);
++    return true;
++}
++}
+diff --git a/sdk/platform/opxy-1.2.1/bar_edit.hpp b/sdk/platform/opxy-1.2.1/bar_edit.hpp
+new file mode 100644
+index 0000000..dae2a22
+--- /dev/null
++++ b/sdk/platform/opxy-1.2.1/bar_edit.hpp
+@@ -0,0 +1,96 @@
++// The selected bar uses stock editor slots. Never relocate a
++// resident event while the transport or a held recording can still refer to it.
++#pragma once
++#include "bar_dense_view.hpp"
++namespace bar_edit {
++using namespace bar_dense;
++struct State {
++    Note parked[capacity]; // Chronological snapshot of the nonresident notes.
++    unsigned count, limit; // v1 uses one slot; v2 uses all 120.
++    i16 resident_head, resident_next[capacity]; // Snapshot links before merging.
++    bool enabled;
++};
++inline bool supported(const Note& n) {
++    return n.position >= 0 && n.position < 61440 && n.length && n.length <= 61440 &&
++           n.pitch <= 127 && n.velocity && n.velocity <= 127 && !n.flags;
++}
++inline bool on_page(const Note& n, unsigned page) {
++    return n.position >= int(page*7680) && n.position < int((page+1)*7680);
++}
++// Insert into the validated free slot, preserving the addresses of all other notes.
++inline void restore(Container& c, const Note& note) {
++    int id=c.free, next=c.head, prev=-1;
++    Slot& s=c.slots[id];
++    c.free=s.next;
++    while (next!=-1 && c.slots[next].note.position<=note.position) {
++        prev=next;
++        next=c.slots[next].next;
++    }
++    s.note=note;
++    s.previous=prev;
++    s.next=next;
++    if (prev<0) c.head=id; else c.slots[prev].next=id;
++    if (next<0) c.tail=id; else c.slots[next].previous=id;
++    ++c.count;
++}
++inline bool project_view(Image& img,const Container& c,State& state) {
++    bool used[capacity];
++    if (state.count>capacity || !valid(c,used)) return false;
++    for (unsigned i=0;i<state.count;++i) img.more[i].note=state.parked[i];
++    state.resident_head=c.head;
++    for (int i=c.head;i!=-1;i=c.slots[i].next) state.resident_next[i]=c.slots[i].next;
++    merge(img,c,state.count);
++    return true;
++}
++
++// All notes for this page get a resident slot. Remaining resident space keeps
++// the earlier or later end of the timeline nearest the half being edited.
++// The snapshot keeps source rows independent of both destinations.
++inline bool select(State& state,Container& c,unsigned page,Image& snapshot) {
++    if (!state.enabled || page>=8 || !clearable(c) || !project_view(snapshot,c,state)) return false;
++    bool keep[241]={};
++    const int total=snapshot.base.count;
++    int required=0;
++    for (int i=snapshot.base.head;i!=-1;i=snapshot.slot(i).next) {
++        const Note& note=snapshot.slot(i).note;
++        keep[i]=on_page(note,page) || !supported(note);
++        if (keep[i]) ++required;
++    }
++    if (required>int(capacity)) return false;
++    const int target=total-int(state.limit);
++    const bool forward=page<4;
++    int id=forward ? snapshot.base.head : snapshot.base.tail;
++    while (required<target) {
++        if (!keep[id]) { keep[id]=true; ++required; }
++        id=forward ? snapshot.slot(id).next : snapshot.slot(id).previous;
++    }
++    bool changed=false;
++    for (int i=snapshot.base.head;i!=-1;i=snapshot.slot(i).next) {
++        if (i<int(capacity) && !keep[i]) {
++            opxy::platform::notes::unlink(c,i);
++            changed=true;
++        }
++    }
++    unsigned parked=0;
++    for (int i=snapshot.base.head;i!=-1;i=snapshot.slot(i).next) {
++        const Note& note=snapshot.slot(i).note;
++        if (!keep[i]) state.parked[parked++]=note;
++        else if (i>int(capacity)) { restore(c,note); changed=true; }
++    }
++    state.count=parked;
++    return changed;
++}
++
++// Parked rows change only at a page exchange or load, which invalidates the
++// cache. Resident links and payloads can change on a live release or grid edit.
++inline bool current(const Image& img,const Container& c,const State& state) {
++    if (img.base.count!=int(c.count+state.count) || state.resident_head!=c.head) return false;
++    int i=c.head;
++    for (int n=0;n<c.count;++n) {
++        if (!index(i) || c.slots[i].next!=state.resident_next[i] ||
++            !equal(c.slots[i].note,img.base.slots[i].note)) return false;
++        i=c.slots[i].next;
++    }
++    return i==-1;
++}
++}
+diff --git a/sdk/platform/opxy-1.2.1/bar_edit_read.inc b/sdk/platform/opxy-1.2.1/bar_edit_read.inc
+new file mode 100644
+index 0000000..024ac46
+--- /dev/null
++++ b/sdk/platform/opxy-1.2.1/bar_edit_read.inc
+@@ -0,0 +1,75 @@
++struct TrackRead {
++    int size;
++    unsigned limit;
++    opxy::u8 bytes[120*12];
++};
++TrackRead edit_tracks[8];
++void reset_track_reads() {
++    for (auto& track:edit_tracks) track.size=-1;
++}
++int section_track(const Text& name) {
++    if (name.is("open-xy.bar-notes")) return 3;
++    const char prefix[]="open-xy.bar-notes-";
++    if (name.length!=sizeof prefix) return -1;
++    for (unsigned i=0;i<sizeof prefix-1;++i) if (name.bytes[i]!=prefix[i]) return -1;
++    const unsigned t=static_cast<unsigned>(name.bytes[sizeof prefix-1]-'1');
++    return t<8 && t!=3 ? static_cast<int>(t) : -1;
++}
++void load_track_reads(void* project) {
++    for (unsigned t=0;t<8;++t) {
++        const TrackRead& track=edit_tracks[t];
++        if (track.size>=0) bar_edit_loaded(project,track.bytes,static_cast<u32>(track.size),track.limit,t);
++    }
++}
++int hex_digit(char ch) {
++    if (ch>='0' && ch<='9') return ch-'0';
++    if (ch>='a' && ch<='f') return ch-'a'+10;
++    return -1;
++}
++bool edit_section(Parser& p,bool& ok,TrackRead& track) {
++    track.size=-1;
++    ok=false;
++    if (p.peek()!='{') return p.skip();
++    u32 version=0;
++    bool version_ok=false;
++    int size=-1, many_size=-1;
++    opxy::u8 single[12]={};
++    const bool read=p.object([&](const Text& k) {
++        if (k.is("version")) return p.natural(version,version_ok);
++        if (k.is("notes")) {
++            many_size=-1;
++            if (p.peek()!='"') return p.skip();
++            u32 count=0;
++            bool decoded=false;
++            const bool read=p.base64([&](u32 byte) {
++                if (count<sizeof track.bytes) track.bytes[count]=static_cast<opxy::u8>(byte);
++                ++count;
++            },decoded);
++            if (read && decoded && count<=sizeof track.bytes && count%12==0) many_size=int(count);
++            return read;
++        }
++        if (!k.is("row")) return p.skip();
++        size=-1;
++        if (p.peek()!='"') return p.skip();
++        Text t;
++        if (!p.string(t)) return false;
++        if (t.length!=0 && t.length!=24) return true;
++        for (u32 i=0;i<t.length/2;++i) {
++            const int a=hex_digit(t.bytes[2*i]), b=hex_digit(t.bytes[2*i+1]);
++            if (a<0 || b<0) return true;
++            single[i]=static_cast<opxy::u8>(16*a+b);
++        }
++        size=t.length/2;
++        return true;
++    });
++    ok=version_ok && version>=1;
++    if (read && ok && version==1) {
++        if (size==12) __builtin_memcpy(track.bytes,single,12);
++        track.size=size;
++        track.limit=1;
++    } else if (read && ok && version==2) {
++        track.size=many_size;
++        track.limit=120;
++    }
++    return read;
++}
+diff --git a/sdk/platform/opxy-1.2.1/bar_edit_write.inc b/sdk/platform/opxy-1.2.1/bar_edit_write.inc
+new file mode 100644
+index 0000000..08911ca
+--- /dev/null
++++ b/sdk/platform/opxy-1.2.1/bar_edit_write.inc
+@@ -0,0 +1,53 @@
++struct TrackSave {
++    opxy::u8 row[120*12];
++    int rows;
++    unsigned limit;
++
++};
++
++struct BarSave {
++    TrackSave tracks[8];
++    opxy::u32 reserve;
++    bool complete;
++    void capture(void* project) {
++        // OS 1.2.1 copies the live project to this buffer in the stock save
++        // wrapper. The serialized copy owns no edit banks. Resolve it once,
++        // before stock file I/O, using the same live owner for all eight tracks.
++        if (reinterpret_cast<opxy::platform::Address>(project)==0x85b7e3d4u)
++            project=reinterpret_cast<void*>(opxy::platform::word(0x840a0524));
++        reserve=0;
++        complete=false;
++        for (unsigned t=0;t<8;++t) {
++            TrackSave& item=tracks[t];
++            item.rows=bar_edit_saved(project,item.row,&item.limit,t);
++            if (item.rows>=0) reserve+=96u+16u*item.rows;
++        }
++    }
++};
++
++void write_track_notes(Writer& w,const TrackSave& state,unsigned track) {
++    if (state.rows<0) return;
++    w.put("    \"open-xy.bar-notes");
++    if (track!=3) {w.byte('-'); w.byte(char('1'+track));}
++    if (state.limit==1) {
++        w.put("\": {\"version\":1,\"row\":\"");
++        const char digits[]="0123456789abcdef";
++        if (state.rows) for (u32 i=0;i<12;++i) {
++            w.byte(digits[state.row[i]>>4]);
++            w.byte(digits[state.row[i]&15]);
++        }
++    } else {
++        w.put("\": {\"version\":2,\"notes\":\"");
++        const char alphabet[]="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
++        // A row is 12 bytes: every group is complete, with no trailing padding.
++        for (int i=0;i<state.rows*12;i+=3) {
++            const u32 packed=(u32(state.row[i])<<16)|(u32(state.row[i+1])<<8)|state.row[i+2];
++            for (int shift=18;shift>=0;shift-=6) w.byte(alphabet[(packed>>shift)&63]);
++        }
++    }
++    w.put("\"},\n");
++}
++
++void write_bar_row(Writer& w,const BarSave& state) {
++    for (unsigned t=0;t<8;++t) write_track_notes(w,state.tracks[t],t);
++}
+diff --git a/sdk/platform/opxy-1.2.1/bar_note_display.hpp b/sdk/platform/opxy-1.2.1/bar_note_display.hpp
+new file mode 100644
+index 0000000..7b19765
+--- /dev/null
++++ b/sdk/platform/opxy-1.2.1/bar_note_display.hpp
+@@ -0,0 +1,57 @@
++// Read-only adapters for the stock LED step iterator and BAR piano roll.
++#pragma once
++#include "bar_dense_view.hpp"
++
++namespace bar_display {
++using namespace bar_dense;
++const Container* snapshot(unsigned track,const Container* resident,Image& storage);
++
++struct Pattern {
++    u8 prefix[0x457c];
++    Container notes;
++    u8 suffix[0x53f4-0x457c-sizeof(Container)];
++};
++static_assert(sizeof(Pattern)==0x53f4 && __builtin_offsetof(Pattern,notes)==0x457c,
++              "1.2.1 stock pattern layout");
++
++// Keep stock's pitch scaling consistent across draw calls by including the
++// actual lowest and highest notes in each batch. Every list fits its 120-slot
++// stack copy. Repeated extrema are the same stock strokes at the same pixels.
++template<class Render>
++void roll(Image& view,Container& batch,Render render) {
++    int low=view.base.head, high=low;
++    if (low<0) return;
++    for (int i=low;i>=0;i=view.slot(i).next) {
++        if (view.slot(i).note.pitch<view.slot(low).note.pitch) low=i;
++        if (view.slot(i).note.pitch>view.slot(high).note.pitch) high=i;
++    }
++    const int anchors=(low==high)?1:2;
++    const int per_batch=int(capacity)-anchors;
++    int begin=0;
++    do {
++        int count=0,ordinal=0;
++        for (int i=view.base.head;i>=0;i=view.slot(i).next) {
++            if (i!=low && i!=high) {
++                const int n=ordinal++;
++                if (n<begin || n>=begin+per_batch) continue;
++            }
++            Slot& out=batch.slots[count];
++            out.previous=count-1;
++            out.next=count+1;
++            out.note=view.slot(i).note;
++            ++count;
++        }
++        batch.head=0;
++        batch.tail=count-1;
++        batch.count=count;
++        batch.slots[count-1].next=-1;
++        batch.free=count<int(capacity)?count:-1;
++        for (int i=count;i<int(capacity);++i) {
++            batch.slots[i].previous=-1;
++            batch.slots[i].next=i+1<int(capacity)?i+1:-1;
++        }
++        render();
++        begin+=per_batch;
++    } while (begin<view.base.count-anchors);
++}
++}
+diff --git a/tooling/bar_controls_profile.py b/tooling/bar_controls_profile.py
+new file mode 100644
+index 0000000..5d3f232
+--- /dev/null
++++ b/tooling/bar_controls_profile.py
+@@ -0,0 +1,78 @@
++"""BAR press actions for the stock OP-XY 1.2.1 GUI role."""
++from .pipeline import check_patch_boundaries
++
++
++def configure(profile):
++    service = 'bar_controls'
++    profile['services'][service] = [service]
++    profile.setdefault('extension_private_services', {})[service] = service
++    for address, offset, before, symbol in (
++        ('0x8c08425c', '0xbb498', '00e80000f4052132', 'sdk_bar_press'),
++        ('0x8c0844ac', '0xbb6e8', '093200e80000fd05', 'sdk_bar_shift_press'),
++    ):
++        profile['patches'].append(dict(kind='hook', address=address, file_offset=offset,
++            length=8, before=before, symbol=symbol, call=False, service=service))
++    for address, offset, before, symbol in (
++        ('0x8d5214d8', '0x158734', 'ffe368ef', 'sdk_bar_finish_frame'),
++        ('0x8d547698', '0x17e8f4', '00e3dca4', 'sdk_bar_roll_notes'),
++        ('0x8d592dec', '0x1ca048', 'ffe3eea3', 'sdk_bar_step_notes'),
++        ('0x8d54763c', '0x17e898', 'fee3f0c3', 'sdk_bar_draw_strip'),
++    ):
++        profile['patches'].append(dict(kind='hook', address=address, file_offset=offset,
++            length=4, before=before, symbol=symbol, call=True, service=service))
++    profile['patches'].append(dict(kind='hook', address='0x8d588190', file_offset='0x1bf3ec',
++        length=8, before='00deed8fb4520000', symbol='sdk_bar_new_slots', call=True, service=service))
++    profile['patches'].append(dict(kind='hook', address='0x8d588a08', file_offset='0x1bfc64',
++        length=8, before='00deed8fb4520000', symbol='sdk_bar_new_slots', call=True, service=service))
++    profile['patches'].append(dict(kind='hook', address='0x8d599b10', file_offset='0x1d0d6c',
++        length=8, before='00e80800e3055730', symbol='sdk_bar_dense_load', call=False, service=service))
++    profile['patches'].append(dict(kind='hook', address='0x11a0aadc', file_offset='0xe16c',
++        length=8, before='00de5a8d00b80000', symbol='sdk_bar_dense_clock', call=True, service=service))
++    # Accept all eight zero-based pages. Keep the stock three-bit DEPOSIT and
++    # its out-of-range fallback. 390e is the unsigned compare used at 8d538130.
++    profile['patches'].append(dict(kind='limit', address='0x8d5874a2',
++        file_offset='0x1be6fe', length=2, before='190d', after='390e', service=service))
++    check_patch_boundaries(profile, len(profile['patches']))
++
++
++def companion_unit(platform, folder):
++    """Extend the already composed SDK serializer, including other machines' sections."""
++    source = (platform / 'project_companion.cpp').read_text()
++
++    def edit(before, after):
++        nonlocal source
++        if source.count(before) != 1:
++            raise ValueError(f'Unexpected project serializer on SDK 1.17 near {before!r}')
++        source = source.replace(before, after)
++
++    edit('// The control service', 'int bar_edit_saved(void*,opxy::u8*,unsigned*,unsigned);\n'
++         'void bar_edit_loaded(void*,const opxy::u8*,unsigned,unsigned,unsigned);\n// The control service')
++    edit('    void number(u32 v)', '    bool complete = true;\n    void number(u32 v)')
++    edit('if (length_) file_write(text, length_, 1, file_);',
++         'if (length_ && file_write(text,length_,1,file_)!=1) complete=false;')
++    edit('void write_companion(void* project,', '#include "bar_edit_write.inc"\n\n'
++         'void write_companion(BarSave& state, void* project,')
++    edit('const u32 locks = sdk_project_locks_size(project, locks_budget());',
++         'const u32 budget=locks_budget(), reserve=state.reserve;\n'
++         '    const u32 locks=sdk_project_locks_size(project,budget>reserve ? budget-reserve : 0);')
++    edit('sdk_companion_reserved = locks;', 'sdk_companion_reserved = locks+reserve;')
++    edit("    // Track control's section goes here", "    write_bar_row(w,state);\n    // Track control's section goes here")
++    edit('    file_close(file);\n}\n\n// Reading,', '    state.complete=stock<int(File*)>(0x8fed00ae)(file)==0 && w.complete;\n}\n\n// Reading,')
++    edit('// Other owners\' sections whose last value', '#include "bar_edit_read.inc"\n\n// Other owners\' sections whose last value')
++    edit('    Parser p(file);','    reset_track_reads();\n    Parser p(file);')
++    edit("        sections = p.peek()", "        reset_track_reads();\n        sections = p.peek()")
++    edit('            if (!section_name(name))', '''            const int bar_track=section_track(name);
++            if (bar_track>=0) {
++                bool ok;
++                if (!edit_section(p,ok,edit_tracks[bar_track])) return false;
++                if (!note_section(name,ok)) valid=false;
++                return true;
++            }
++            if (!section_name(name))''')
++    edit('    if(machines_apply)remap(', '    if (machines_apply) load_track_reads(project);\n    if(machines_apply)remap(')
++    edit('    const u32 saved = save(project, path);', '    static BarSave state;\n    state.capture(project);\n    const u32 saved = save(project, path);')
++    edit('        write_companion(project,', '        write_companion(state,project,')
++    edit('    return saved;', '    return state.reserve && !state.complete ? 0 : saved;')
++    target = folder / 'bar_project_companion.cpp'
++    target.write_text(source)
++    return target
+diff --git a/tooling/native.py b/tooling/native.py
+index 08b2ce4..bd108ed 100644
+--- a/tooling/native.py
++++ b/tooling/native.py
+@@ -322,2 +322,3 @@ def service_users(machines):
+             ['hidePages' for m in machines if 'hidePages' in m.definition] +
++            ['bar_controls' for e in extensions_of(machines) if e.id == 'bar_controls'] +
+             ['padMix' for m in machines if pad_mix(m)] +
+@@ -590,2 +591,5 @@ def compile_collection(directory, toolchain, compiler, profile, machines, defini
+                 return cxx(str(generate_player_table(folder, machines)), obj)
++            if step == 'project_companion' and any(e.id == 'bar_controls' for e in extensions_of(machines)):
++                from .bar_controls_profile import companion_unit
++                return cxx(str(companion_unit(ROOT / TEMPLATES, folder)), obj)
+             if step == 'project_companion_table':
+@@ -1377 +1381,16 @@ def main(argv=None, command=None):
+         return 1
++
++
++# Allocate BAR input units only in selections carrying the extension.
++SDK_UNITS += ('bar_controls', 'bar_controls_hooks', 'bar_controls_display', 'bar_dense_probe')
++UNIT_SERVICES.update(dict.fromkeys(('bar_controls', 'bar_controls_hooks', 'bar_controls_display', 'bar_dense_probe'), 'bar_controls'))
++
++
++_base_configuration = configuration
++
++def configuration(entries=None, layout=None):
++    profile, machines, definitions = _base_configuration(entries, layout)
++    if any(e.id == 'bar_controls' for e in extensions_of(machines)):
++        from .bar_controls_profile import configure as configure_bar_controls
++        configure_bar_controls(profile)
++    return profile, machines, definitions

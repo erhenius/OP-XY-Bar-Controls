@@ -1,0 +1,33 @@
+{
+  "schema": 1,
+  "id": "bar_controls",
+  "name": "Bar Controls",
+  "version": "0.1.0",
+  "sdk": "1.17",
+  "sdkCommit": "ca122f4062f08f13a3023904620a4c35ff9b4a45",
+  "extension": "extension/bar_controls",
+  "measurementRequiresStock": false,
+  "claims": [
+    "hook:bar-normal-press",
+    "hook:bar-shift-press",
+    "hook:gui-frame-finish",
+    "hook:bar-screen-draw",
+    "hook:bar-roll-notes",
+    "hook:bar-step-notes",
+    "limit:bar-edit-page",
+    "hook:bar-dense-clock",
+    "hook:bar-dense-load",
+    "hook:bar-clear",
+    "hook:bar-random"
+  ],
+  "patches": [
+    {
+      "path": "integration/extension-only-collection.patch",
+      "sha256": "c8c09e189ffb04b8c93fa7fd7207ebb61eebaf0883849881bbae26ff4d5cdee9"
+    },
+    {
+      "path": "integration/bar-controls.patch",
+      "sha256": "01f7f869cfbe614c631186a32946b01765a819793b5ca1f50dc1ea1a44a1b25b"
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "id": "bar_controls",
+  "name": "Bar Controls",
+  "description": "Extend patterns to eight bars. Hold BAR and a numbered accidental to select an edit bar, or add Shift for track scale.",
+  "claims": [],
+  "actions": []
+}

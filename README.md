@@ -1,0 +1,42 @@
+# Bar Controls for OP-XY
+
+Play an eight-bar phrase from a single pattern. Hold **BAR** and press a numbered accidental to jump straight to a bar. A small badge at the right edge follows the transport, so you can edit one bar and still see which bar is sounding.
+
+![OCTET track 4 piano roll across eight bars, with the playing bar highlighted](docs/OCTET.gif)
+
+*OCTET, track 4. This diagram uses the notes from the included project. The bright section marks the playing bar.*
+
+## Install
+
+Use **Bar Controls 0.1.0** with **OP-XY OS 1.2.1** and **Open-XY SDK API 1.17**. Import this repository’s clone URL into TE Builder, or import the [Bar Controls source ZIP](release/Bar-Controls-0.1.0.zip). Select the extension, build and stage the firmware for your XY, then install through your usual device workflow. For building directly with Open-XY, see [Building from source](docs/BUILDING.md).
+
+## Play and edit
+
+| Gesture | Result |
+| --- | --- |
+| Tap BAR | Use the stock BAR action. |
+| BAR + plus or minus | Extend or shorten the current track, up to eight bars. |
+| Hold BAR + accidental 1–8 | Pin an existing bar for editing. |
+| Hold Shift + BAR + accidental 1–9 or 0 | Choose a stock track scale. |
+| Shift + BAR + plus | Extend by copying a bar. In bars 5–8 the source is the corresponding bar from the first four. |
+| BAR + step | Set the partial length of the final bar. |
+
+The BAR strip indicates the selected edit bar. The right-edge badge shows the playing bar during playback and the edit bar while stopped. The communications menu stays clear.
+
+### Dense instrument patterns
+
+Each of the eight instrument tracks can hold **240 notes across eight bars**, for **1,920 notes together**. This capacity applies to pattern 1 on a track with exactly one eight-bar pattern. The AUX tracks retain their stock note capacity. The BAR piano roll and step LEDs can show notes from either half while playback runs.
+
+When the stock grid fills at 120 notes, **stop and pin the bar you want to edit**. Bar Controls brings that bar’s notes into the grid. You can then restart playback and enter another note if the track has room. A single bar can hold up to 120 notes in the editable grid. Held notes must be released before switching note banks. Undo across bank exchanges, trim, and pattern paste or replacement on dense takes remain unqualified.
+
+### Save and transfer
+
+The XY writes two files under the same name. The **.xy** stores the ordinary project and resident notes. The **.oxy** stores the additional notes alongside other extension data. **Keep the pair together** when copying or backing up a project. A companion matches one particular save by size and checksum. Saving over a dense project with firmware that lacks Bar Controls can discard its extra notes.
+
+## Try OCTET
+
+Copy [OCTET.xy](fixtures/OCTET.xy) and [OCTET.oxy](fixtures/OCTET.oxy) together into your XY’s projects folder. Press Play. The 114 BPM loop uses eight stock instrument presets and starts with 1,918 notes. Tracks 4 and 5 each have one slot left. The [OCTET guide](docs/OCTET.md) walks through filling both and reopening the result.
+
+## Release and source
+
+The first public release promotes the hardware-tested dev.12 implementation. Read the [release notes](CHANGELOG.md), [build instructions](docs/BUILDING.md), and [component licenses](LICENSES/README.md).
