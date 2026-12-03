@@ -2,9 +2,9 @@
   "schema": 1,
   "id": "bar_controls",
   "name": "Bar Controls",
-  "version": "0.1.0",
-  "sdk": "1.17",
-  "sdkCommit": "ca122f4062f08f13a3023904620a4c35ff9b4a45",
+  "version": "0.1.1-rc.1",
+  "sdk": "1.35",
+  "sdkCommit": "5266e9065c01e52441dd2f0ac248068a47638a6a",
   "extension": "extension/bar_controls",
   "measurementRequiresStock": false,
   "claims": [
@@ -23,11 +23,11 @@
   "patches": [
     {
       "path": "integration/extension-only-collection.patch",
-      "sha256": "c8c09e189ffb04b8c93fa7fd7207ebb61eebaf0883849881bbae26ff4d5cdee9"
+      "sha256": "2554fed3153411446d8e7c0d197d142e631925e39e88556b5466d42b3c33e796"
     },
     {
       "path": "integration/bar-controls.patch",
-      "sha256": "01f7f869cfbe614c631186a32946b01765a819793b5ca1f50dc1ea1a44a1b25b"
+      "sha256": "cec7ef87c487bbf71ed92535315040bb953d7dc8591c420dba7fe54f54ae32d6"
     }
   ]
 }

@@ -1,6 +1,6 @@
 diff --git a/sdk/include/opxy/bar_controls_input.hpp b/sdk/include/opxy/bar_controls_input.hpp
 new file mode 100644
-index 0000000..2665dd3
+index 00000000..2665dd3c
 --- /dev/null
 +++ b/sdk/include/opxy/bar_controls_input.hpp
 @@ -0,0 +1,49 @@
@@ -55,7 +55,7 @@ index 0000000..2665dd3
 +}
 diff --git a/sdk/include/opxy/bar_controls_view.hpp b/sdk/include/opxy/bar_controls_view.hpp
 new file mode 100644
-index 0000000..afff4ff
+index 00000000..afff4ffd
 --- /dev/null
 +++ b/sdk/include/opxy/bar_controls_view.hpp
 @@ -0,0 +1,82 @@
@@ -143,7 +143,7 @@ index 0000000..afff4ff
 +}
 diff --git a/sdk/platform/opxy-1.2.1/bar_controls.cpp b/sdk/platform/opxy-1.2.1/bar_controls.cpp
 new file mode 100644
-index 0000000..8c4b52e
+index 00000000..8c4b52ed
 --- /dev/null
 +++ b/sdk/platform/opxy-1.2.1/bar_controls.cpp
 @@ -0,0 +1,59 @@
@@ -208,7 +208,7 @@ index 0000000..8c4b52e
 +}
 diff --git a/sdk/platform/opxy-1.2.1/bar_controls_display.cpp b/sdk/platform/opxy-1.2.1/bar_controls_display.cpp
 new file mode 100644
-index 0000000..54cc447
+index 00000000..54cc447b
 --- /dev/null
 +++ b/sdk/platform/opxy-1.2.1/bar_controls_display.cpp
 @@ -0,0 +1,75 @@
@@ -289,7 +289,7 @@ index 0000000..54cc447
 +}
 diff --git a/sdk/platform/opxy-1.2.1/bar_controls_hooks.s b/sdk/platform/opxy-1.2.1/bar_controls_hooks.s
 new file mode 100644
-index 0000000..fe00763
+index 00000000..fe007635
 --- /dev/null
 +++ b/sdk/platform/opxy-1.2.1/bar_controls_hooks.s
 @@ -0,0 +1,34 @@
@@ -329,7 +329,7 @@ index 0000000..fe00763
 +.size sdk_bar_dense_stock_load, .-sdk_bar_dense_stock_load
 diff --git a/sdk/platform/opxy-1.2.1/bar_dense_probe.cpp b/sdk/platform/opxy-1.2.1/bar_dense_probe.cpp
 new file mode 100644
-index 0000000..8dc2477
+index 00000000..8dc24770
 --- /dev/null
 +++ b/sdk/platform/opxy-1.2.1/bar_dense_probe.cpp
 @@ -0,0 +1,227 @@
@@ -562,7 +562,7 @@ index 0000000..8dc2477
 +}
 diff --git a/sdk/platform/opxy-1.2.1/bar_dense_view.hpp b/sdk/platform/opxy-1.2.1/bar_dense_view.hpp
 new file mode 100644
-index 0000000..2de84e4
+index 00000000..2de84e4a
 --- /dev/null
 +++ b/sdk/platform/opxy-1.2.1/bar_dense_view.hpp
 @@ -0,0 +1,82 @@
@@ -650,7 +650,7 @@ index 0000000..2de84e4
 +}
 diff --git a/sdk/platform/opxy-1.2.1/bar_edit.hpp b/sdk/platform/opxy-1.2.1/bar_edit.hpp
 new file mode 100644
-index 0000000..dae2a22
+index 00000000..dae2a227
 --- /dev/null
 +++ b/sdk/platform/opxy-1.2.1/bar_edit.hpp
 @@ -0,0 +1,96 @@
@@ -752,7 +752,7 @@ index 0000000..dae2a22
 +}
 diff --git a/sdk/platform/opxy-1.2.1/bar_edit_read.inc b/sdk/platform/opxy-1.2.1/bar_edit_read.inc
 new file mode 100644
-index 0000000..024ac46
+index 00000000..024ac46c
 --- /dev/null
 +++ b/sdk/platform/opxy-1.2.1/bar_edit_read.inc
 @@ -0,0 +1,75 @@
@@ -833,7 +833,7 @@ index 0000000..024ac46
 +}
 diff --git a/sdk/platform/opxy-1.2.1/bar_edit_write.inc b/sdk/platform/opxy-1.2.1/bar_edit_write.inc
 new file mode 100644
-index 0000000..08911ca
+index 00000000..08911ca5
 --- /dev/null
 +++ b/sdk/platform/opxy-1.2.1/bar_edit_write.inc
 @@ -0,0 +1,53 @@
@@ -892,7 +892,7 @@ index 0000000..08911ca
 +}
 diff --git a/sdk/platform/opxy-1.2.1/bar_note_display.hpp b/sdk/platform/opxy-1.2.1/bar_note_display.hpp
 new file mode 100644
-index 0000000..7b19765
+index 00000000..7b19765b
 --- /dev/null
 +++ b/sdk/platform/opxy-1.2.1/bar_note_display.hpp
 @@ -0,0 +1,57 @@
@@ -953,9 +953,31 @@ index 0000000..7b19765
 +    } while (begin<view.base.count-anchors);
 +}
 +}
+diff --git a/tests/test_pipeline.py b/tests/test_pipeline.py
+index ce69b370..1bef26f9 100644
+--- a/tests/test_pipeline.py
++++ b/tests/test_pipeline.py
+@@ -110,7 +110,7 @@ class Services(unittest.TestCase):
+         self.assertIn('sample_kernel', native.SDK_UNITS)
+         self.assertNotIn('sample_kernel', units)
+         self.assertEqual(steps(machines), [u for u in units if native.UNIT_SERVICES.get(u) not in
+-                                          ('checkpoint', 'checkpoint_control', 'control', 'aux', 'players', 'master_filter', 'aux_menu', 'motion_runtime', 'input_monitor', 'input_audio', 'input_overlay', 'live_input', 'mixer', 'drum_sends', 'track_stage', 'drum_locks',
++                                          ('checkpoint', 'checkpoint_control', 'control', 'aux', 'bar_controls', 'players', 'master_filter', 'aux_menu', 'motion_runtime', 'input_monitor', 'input_audio', 'input_overlay', 'live_input', 'mixer', 'drum_sends', 'track_stage', 'drum_locks',
+                                            'drumline', 'synth_shift', 'played_pad', 'idle', 'block_trims',
+                                            'output_slack', 'kit_controls', 'amp_envelope', 'device_identity',
+                                            'telemetry', 'sample_studio', 'master_bus', 'track_instrument', 'rom_float', 'l2_loader', 'fast_memory')])
+@@ -134,7 +134,7 @@ class Services(unittest.TestCase):
+         self.assertNotIn('drumline_page', native.service_users(machines))
+         self.assertIn('drumline_page', native.service_users(paged))
+         self.assertEqual(steps(paged), [u for u in units if native.UNIT_SERVICES.get(u) not in
+-                                        ('checkpoint', 'checkpoint_control', 'control', 'aux', 'players', 'master_filter', 'aux_menu', 'motion_runtime', 'input_monitor', 'input_audio', 'input_overlay', 'live_input', 'track_stage', 'synth_shift', 'played_pad',
++                                        ('checkpoint', 'checkpoint_control', 'control', 'aux', 'bar_controls', 'players', 'master_filter', 'aux_menu', 'motion_runtime', 'input_monitor', 'input_audio', 'input_overlay', 'live_input', 'track_stage', 'synth_shift', 'played_pad',
+                                          'idle', 'block_trims', 'output_slack', 'kit_controls', 'amp_envelope',
+                                          'device_identity', 'telemetry', 'sample_studio', 'master_bus', 'track_instrument', 'rom_float', 'l2_loader', 'fast_memory')])
+         self.assertEqual(native.subset(paged, paged[:1]).extensions, (page,))
 diff --git a/tooling/bar_controls_profile.py b/tooling/bar_controls_profile.py
 new file mode 100644
-index 0000000..5d3f232
+index 00000000..5d3f2326
 --- /dev/null
 +++ b/tooling/bar_controls_profile.py
 @@ -0,0 +1,78 @@
@@ -1038,33 +1060,43 @@ index 0000000..5d3f232
 +    target.write_text(source)
 +    return target
 diff --git a/tooling/native.py b/tooling/native.py
-index 08b2ce4..bd108ed 100644
+index 3ce208ba..cbbea1ad 100644
 --- a/tooling/native.py
 +++ b/tooling/native.py
-@@ -322,2 +322,3 @@ def service_users(machines):
+@@ -265,6 +265,9 @@ def configuration(entries=None, layout=None, memory=STANDARD):
+     machines = Collection(collection(entries, layout), extensions.check_collection(
+         [extensions.extension_at(e['extension']) for e in entries or () if 'extension' in e]),
+         {key: e[key] for e in entries or () for key in COLLECTION_INPUTS if key in e})
++    if any(e.id == 'bar_controls' for e in machines.extensions):
++        from .bar_controls_profile import configure
++        configure(profile)
+     extensions.check_coverage(profile, machines.extensions)
+     # The deprecated idle's send hook (send_fx.cpp) reads stock data fast_memory moves at its stock addresses.
+     require(not {'idle', data_moves.SERVICE} <= {c for e in machines.extensions for c in e.capabilities},
+@@ -738,6 +741,7 @@ def service_users(machines):
+             (['checkpointControl'] if checkpoint and control else []) + ['trackControl' for m in machines if track_control(m)] +
+             ['auxTrack' for m in machines if track_control(m) and track_control(m).get('aux')] +
              ['hidePages' for m in machines if 'hidePages' in m.definition] +
 +            ['bar_controls' for e in extensions_of(machines) if e.id == 'bar_controls'] +
              ['padMix' for m in machines if pad_mix(m)] +
-@@ -590,2 +591,5 @@ def compile_collection(directory, toolchain, compiler, profile, machines, defini
-                 return cxx(str(generate_player_table(folder, machines)), obj)
-+            if step == 'project_companion' and any(e.id == 'bar_controls' for e in extensions_of(machines)):
-+                from .bar_controls_profile import companion_unit
-+                return cxx(str(companion_unit(ROOT / TEMPLATES, folder)), obj)
-             if step == 'project_companion_table':
-@@ -1377 +1381,16 @@ def main(argv=None, command=None):
+             (['motion'] if any(e.motion for e in extensions_of(machines)) else []) +
+             (['inputMonitor'] if any('monitor_input' in e.actions for e in extensions_of(machines)) else []) +
+@@ -1585,6 +1589,9 @@ def sdk_unit_source(machines, defines, headers, services, version, chosen_source
+             extension = next(e for e in extensions_of(machines) if e.id == chosen)
+             return ('cxx', str(extensions.generate_extension(folder, extension)), includes() + [str(extension.root)],
+                     () if input_features else ('-DOPXY_PLAIN_EXTENSIONS',))
++        if step == 'project_companion' and 'bar_controls' in services:
++            from .bar_controls_profile import companion_unit
++            return cxx(companion_unit(ROOT / TEMPLATES, folder))
+         if step == 'master_filter_collection':
+             return cxx(extensions.generate_master_collection(folder, extensions_of(machines)))
+         if step == 'extension_runtime':
+@@ -2582,3 +2589,8 @@ def main(argv=None, command=None):
+         if created and args.out.exists():
+             shutil.rmtree(args.out)
          return 1
 +
 +
 +# Allocate BAR input units only in selections carrying the extension.
 +SDK_UNITS += ('bar_controls', 'bar_controls_hooks', 'bar_controls_display', 'bar_dense_probe')
 +UNIT_SERVICES.update(dict.fromkeys(('bar_controls', 'bar_controls_hooks', 'bar_controls_display', 'bar_dense_probe'), 'bar_controls'))
-+
-+
-+_base_configuration = configuration
-+
-+def configuration(entries=None, layout=None):
-+    profile, machines, definitions = _base_configuration(entries, layout)
-+    if any(e.id == 'bar_controls' for e in extensions_of(machines)):
-+        from .bar_controls_profile import configure as configure_bar_controls
-+        configure_bar_controls(profile)
-+    return profile, machines, definitions

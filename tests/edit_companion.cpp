@@ -32,7 +32,9 @@ extern "C" void sdk_project_locks_write(void*) {}
 extern "C" void sdk_project_locks_begin() {}
 extern "C" void sdk_project_locks_byte(u32) {}
 extern "C" void sdk_project_locks_loaded(void*,u32) {}
-const CompanionMachine sdk_companion_machines[]={{nullptr,nullptr,nullptr,false}};
+static const CompanionMachine companions[] = {{nullptr,nullptr,nullptr,false}};
+const CompanionMachine* sdk_companion_machines = companions;
+extern "C" void sdk_machine_tables() {}
 
 alignas(4) u8 project[0x54076c];
 Address active;

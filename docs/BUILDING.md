@@ -11,7 +11,7 @@ bar_dir="$PWD"
 sdk_dir="$bar_dir/../open-xy-bar-sdk"
 format_dir="$bar_dir/../xy-format"
 git clone https://github.com/etcetc000/open-xy.git "$sdk_dir"
-git -C "$sdk_dir" checkout --detach ca122f4062f08f13a3023904620a4c35ff9b4a45
+git -C "$sdk_dir" checkout --detach 5266e9065c01e52441dd2f0ac248068a47638a6a
 python3 tools/prepare_sdk.py "$sdk_dir"
 git clone https://github.com/kmorrill/xy-format.git "$format_dir"
 git -C "$format_dir" checkout --detach b153d03e87b2808ea9ce11584379030c2303a019
@@ -40,8 +40,8 @@ python3 "$sdk_dir/sdk.py" build --extension "$bar_dir/extension/bar_controls" \
   --stock-os "$stock_os" --profiling off --out "$bar_dir/../bar-native-build"
 ```
 
-Toolchain and installation details are in the [pinned SDK build guide](https://github.com/etcetc000/open-xy/blob/ca122f4062f08f13a3023904620a4c35ff9b4a45/docs/build.md).
+Toolchain and installation details are in the [pinned SDK build guide](https://github.com/etcetc000/open-xy/blob/5266e9065c01e52441dd2f0ac248068a47638a6a/docs/build.md).
 
 ## Package for GitHub
 
-Run `python3 tools/package_manager.py` from the repository root to generate the TE Builder source ZIP and its checksum in `release/`. Run `python3 tools/package_manager.py --check` to compare the archive with the checkout. The GitHub workflow runs this check and the host tests. Tag version `v0.1.0` and attach the release ZIP when publishing.
+Run `python3 tools/package_manager.py` from the repository root to generate the TE Builder source ZIP and its checksum in `release/`. Run `python3 tools/package_manager.py --check` to compare the archive with the checkout. The GitHub workflow runs this check and the host tests. The new archive is a review candidate pending native verification.
