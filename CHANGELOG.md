@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.1-rc.2
+
+Prepared the same Bar Controls behavior for Open-XY SDK 1.38 at `487db4cc`, with the extension-only collection change from open-xy PR #644. The host checks cover eight-bar editing and the cold reopen of 240 notes on each of eight instrument tracks. Native verification of this SDK revision is pending.
+
+## 0.1.1-rc.1
+
+Review build for Open-XY staging at `5266e906` (SDK 1.35). Native verification on stock OS 1.2.1 is pending.
+
 ## 0.1.0
 
 First public release. The extension source and both SDK integration patches are byte-identical to 0.1.0-dev.12, which passed the on-device acceptance check.

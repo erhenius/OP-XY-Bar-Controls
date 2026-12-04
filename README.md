@@ -6,9 +6,13 @@ Play an eight-bar phrase from a single pattern. Hold **BAR** and press a numbere
 
 *OCTET, track 4. This diagram uses the notes from the included project. The bright section marks the playing bar.*
 
+## Staging review
+
+The `0.1.1-rc.2` candidate targets Open-XY SDK 1.38 at `487db4cc`. See [the build guide](docs/BUILDING.md) for the candidate. The installation instructions below describe the previous public release.
+
 ## Install
 
-Use **Bar Controls 0.1.0** with **OP-XY OS 1.2.1** and **Open-XY SDK API 1.17**. Import this repository’s clone URL into TE Builder, or import the [Bar Controls source ZIP](release/Bar-Controls-0.1.0.zip). Select the extension, build and stage the firmware for your XY, then install through your usual device workflow. For building directly with Open-XY, see [Building from source](docs/BUILDING.md).
+Use **Bar Controls 0.1.0** with **OP-XY OS 1.2.1** and **Open-XY SDK API 1.17**. Import the [Bar Controls source ZIP](release/Bar-Controls-0.1.0.zip). Select the extension, build and stage the firmware for your XY, then install through your usual device workflow. For building directly with Open-XY, see [Building from source](docs/BUILDING.md).
 
 ## Play and edit
 
