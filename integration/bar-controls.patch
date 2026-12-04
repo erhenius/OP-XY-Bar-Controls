@@ -1,6 +1,6 @@
 diff --git a/sdk/include/opxy/bar_controls_input.hpp b/sdk/include/opxy/bar_controls_input.hpp
 new file mode 100644
-index 00000000..2665dd3c
+index 0000000000000000000000000000000000000000..2665dd3c43b96321cc0d80a9f0da84eb1f4a00bc
 --- /dev/null
 +++ b/sdk/include/opxy/bar_controls_input.hpp
 @@ -0,0 +1,49 @@
@@ -55,7 +55,7 @@ index 00000000..2665dd3c
 +}
 diff --git a/sdk/include/opxy/bar_controls_view.hpp b/sdk/include/opxy/bar_controls_view.hpp
 new file mode 100644
-index 00000000..afff4ffd
+index 0000000000000000000000000000000000000000..afff4ffd2b6bed75727aa20c037c88e89f267c9c
 --- /dev/null
 +++ b/sdk/include/opxy/bar_controls_view.hpp
 @@ -0,0 +1,82 @@
@@ -143,7 +143,7 @@ index 00000000..afff4ffd
 +}
 diff --git a/sdk/platform/opxy-1.2.1/bar_controls.cpp b/sdk/platform/opxy-1.2.1/bar_controls.cpp
 new file mode 100644
-index 00000000..8c4b52ed
+index 0000000000000000000000000000000000000000..8c4b52ed505b0c4bf3865f1f36bde4cc4c6de3b9
 --- /dev/null
 +++ b/sdk/platform/opxy-1.2.1/bar_controls.cpp
 @@ -0,0 +1,59 @@
@@ -208,7 +208,7 @@ index 00000000..8c4b52ed
 +}
 diff --git a/sdk/platform/opxy-1.2.1/bar_controls_display.cpp b/sdk/platform/opxy-1.2.1/bar_controls_display.cpp
 new file mode 100644
-index 00000000..54cc447b
+index 0000000000000000000000000000000000000000..54cc447b3a0ddde673ac9e50a7079b2d1bf48173
 --- /dev/null
 +++ b/sdk/platform/opxy-1.2.1/bar_controls_display.cpp
 @@ -0,0 +1,75 @@
@@ -289,7 +289,7 @@ index 00000000..54cc447b
 +}
 diff --git a/sdk/platform/opxy-1.2.1/bar_controls_hooks.s b/sdk/platform/opxy-1.2.1/bar_controls_hooks.s
 new file mode 100644
-index 00000000..fe007635
+index 0000000000000000000000000000000000000000..fe007635cb96aa29624cde8aac3fb65aa4c8e04f
 --- /dev/null
 +++ b/sdk/platform/opxy-1.2.1/bar_controls_hooks.s
 @@ -0,0 +1,34 @@
@@ -329,7 +329,7 @@ index 00000000..fe007635
 +.size sdk_bar_dense_stock_load, .-sdk_bar_dense_stock_load
 diff --git a/sdk/platform/opxy-1.2.1/bar_dense_probe.cpp b/sdk/platform/opxy-1.2.1/bar_dense_probe.cpp
 new file mode 100644
-index 00000000..8dc24770
+index 0000000000000000000000000000000000000000..8dc24770202bf01a1e5e67b773d87e26de8d46fe
 --- /dev/null
 +++ b/sdk/platform/opxy-1.2.1/bar_dense_probe.cpp
 @@ -0,0 +1,227 @@
@@ -562,7 +562,7 @@ index 00000000..8dc24770
 +}
 diff --git a/sdk/platform/opxy-1.2.1/bar_dense_view.hpp b/sdk/platform/opxy-1.2.1/bar_dense_view.hpp
 new file mode 100644
-index 00000000..2de84e4a
+index 0000000000000000000000000000000000000000..2de84e4a0477e74074498e5781b5f4b4a5e9fce8
 --- /dev/null
 +++ b/sdk/platform/opxy-1.2.1/bar_dense_view.hpp
 @@ -0,0 +1,82 @@
@@ -650,7 +650,7 @@ index 00000000..2de84e4a
 +}
 diff --git a/sdk/platform/opxy-1.2.1/bar_edit.hpp b/sdk/platform/opxy-1.2.1/bar_edit.hpp
 new file mode 100644
-index 00000000..dae2a227
+index 0000000000000000000000000000000000000000..dae2a22716536683c4a2570f52bd71943cfc5f91
 --- /dev/null
 +++ b/sdk/platform/opxy-1.2.1/bar_edit.hpp
 @@ -0,0 +1,96 @@
@@ -752,7 +752,7 @@ index 00000000..dae2a227
 +}
 diff --git a/sdk/platform/opxy-1.2.1/bar_edit_read.inc b/sdk/platform/opxy-1.2.1/bar_edit_read.inc
 new file mode 100644
-index 00000000..024ac46c
+index 0000000000000000000000000000000000000000..024ac46c131844aaaa4af7835e6079b072cd4b23
 --- /dev/null
 +++ b/sdk/platform/opxy-1.2.1/bar_edit_read.inc
 @@ -0,0 +1,75 @@
@@ -833,7 +833,7 @@ index 00000000..024ac46c
 +}
 diff --git a/sdk/platform/opxy-1.2.1/bar_edit_write.inc b/sdk/platform/opxy-1.2.1/bar_edit_write.inc
 new file mode 100644
-index 00000000..08911ca5
+index 0000000000000000000000000000000000000000..08911ca566411d7039852f08af4b6884a1202cf8
 --- /dev/null
 +++ b/sdk/platform/opxy-1.2.1/bar_edit_write.inc
 @@ -0,0 +1,53 @@
@@ -892,7 +892,7 @@ index 00000000..08911ca5
 +}
 diff --git a/sdk/platform/opxy-1.2.1/bar_note_display.hpp b/sdk/platform/opxy-1.2.1/bar_note_display.hpp
 new file mode 100644
-index 00000000..7b19765b
+index 0000000000000000000000000000000000000000..7b19765be239545e27735a950dba0a8d72ed665d
 --- /dev/null
 +++ b/sdk/platform/opxy-1.2.1/bar_note_display.hpp
 @@ -0,0 +1,57 @@
@@ -954,7 +954,7 @@ index 00000000..7b19765b
 +}
 +}
 diff --git a/tests/test_pipeline.py b/tests/test_pipeline.py
-index ce69b370..1bef26f9 100644
+index 7b584db479838011fdcc296c725cb9ba063ac38f..f1ab5383b146b645af9a97ff447ea1c448a91a00 100644
 --- a/tests/test_pipeline.py
 +++ b/tests/test_pipeline.py
 @@ -110,7 +110,7 @@ class Services(unittest.TestCase):
@@ -965,7 +965,7 @@ index ce69b370..1bef26f9 100644
 +                                          ('checkpoint', 'checkpoint_control', 'control', 'aux', 'bar_controls', 'players', 'master_filter', 'aux_menu', 'motion_runtime', 'input_monitor', 'input_audio', 'input_overlay', 'live_input', 'mixer', 'drum_sends', 'track_stage', 'drum_locks',
                                             'drumline', 'synth_shift', 'played_pad', 'idle', 'block_trims',
                                             'output_slack', 'kit_controls', 'amp_envelope', 'device_identity',
-                                            'telemetry', 'sample_studio', 'master_bus', 'track_instrument', 'rom_float', 'l2_loader', 'fast_memory')])
+                                            'telemetry', 'sample_studio', 'master_bus', 'track_instrument', 'player_lifecycle', 'rom_float', 'l2_loader', 'fast_memory')])
 @@ -134,7 +134,7 @@ class Services(unittest.TestCase):
          self.assertNotIn('drumline_page', native.service_users(machines))
          self.assertIn('drumline_page', native.service_users(paged))
@@ -973,11 +973,11 @@ index ce69b370..1bef26f9 100644
 -                                        ('checkpoint', 'checkpoint_control', 'control', 'aux', 'players', 'master_filter', 'aux_menu', 'motion_runtime', 'input_monitor', 'input_audio', 'input_overlay', 'live_input', 'track_stage', 'synth_shift', 'played_pad',
 +                                        ('checkpoint', 'checkpoint_control', 'control', 'aux', 'bar_controls', 'players', 'master_filter', 'aux_menu', 'motion_runtime', 'input_monitor', 'input_audio', 'input_overlay', 'live_input', 'track_stage', 'synth_shift', 'played_pad',
                                           'idle', 'block_trims', 'output_slack', 'kit_controls', 'amp_envelope',
-                                          'device_identity', 'telemetry', 'sample_studio', 'master_bus', 'track_instrument', 'rom_float', 'l2_loader', 'fast_memory')])
+                                          'device_identity', 'telemetry', 'sample_studio', 'master_bus', 'track_instrument', 'player_lifecycle', 'rom_float', 'l2_loader', 'fast_memory')])
          self.assertEqual(native.subset(paged, paged[:1]).extensions, (page,))
 diff --git a/tooling/bar_controls_profile.py b/tooling/bar_controls_profile.py
 new file mode 100644
-index 00000000..5d3f2326
+index 0000000000000000000000000000000000000000..5d3f23265c9fab3c1248c1e7b39d3c06d4029230
 --- /dev/null
 +++ b/tooling/bar_controls_profile.py
 @@ -0,0 +1,78 @@
@@ -1060,10 +1060,10 @@ index 00000000..5d3f2326
 +    target.write_text(source)
 +    return target
 diff --git a/tooling/native.py b/tooling/native.py
-index 3ce208ba..cbbea1ad 100644
+index 3b39eeaceb2d3588b15d2ed0498396a7fde4fb4d..e6b4bff518a3f96a4cf0537e54b4852a85a91ef3 100644
 --- a/tooling/native.py
 +++ b/tooling/native.py
-@@ -265,6 +265,9 @@ def configuration(entries=None, layout=None, memory=STANDARD):
+@@ -267,6 +267,9 @@ def configuration(entries=None, layout=None, memory=STANDARD):
      machines = Collection(collection(entries, layout), extensions.check_collection(
          [extensions.extension_at(e['extension']) for e in entries or () if 'extension' in e]),
          {key: e[key] for e in entries or () for key in COLLECTION_INPUTS if key in e})
@@ -1073,7 +1073,7 @@ index 3ce208ba..cbbea1ad 100644
      extensions.check_coverage(profile, machines.extensions)
      # The deprecated idle's send hook (send_fx.cpp) reads stock data fast_memory moves at its stock addresses.
      require(not {'idle', data_moves.SERVICE} <= {c for e in machines.extensions for c in e.capabilities},
-@@ -738,6 +741,7 @@ def service_users(machines):
+@@ -762,6 +765,7 @@ def service_users(machines):
              (['checkpointControl'] if checkpoint and control else []) + ['trackControl' for m in machines if track_control(m)] +
              ['auxTrack' for m in machines if track_control(m) and track_control(m).get('aux')] +
              ['hidePages' for m in machines if 'hidePages' in m.definition] +
@@ -1081,7 +1081,7 @@ index 3ce208ba..cbbea1ad 100644
              ['padMix' for m in machines if pad_mix(m)] +
              (['motion'] if any(e.motion for e in extensions_of(machines)) else []) +
              (['inputMonitor'] if any('monitor_input' in e.actions for e in extensions_of(machines)) else []) +
-@@ -1585,6 +1589,9 @@ def sdk_unit_source(machines, defines, headers, services, version, chosen_source
+@@ -1605,6 +1609,9 @@ def sdk_unit_source(machines, defines, headers, services, version, chosen_source
              extension = next(e for e in extensions_of(machines) if e.id == chosen)
              return ('cxx', str(extensions.generate_extension(folder, extension)), includes() + [str(extension.root)],
                      () if input_features else ('-DOPXY_PLAIN_EXTENSIONS',))
@@ -1091,7 +1091,7 @@ index 3ce208ba..cbbea1ad 100644
          if step == 'master_filter_collection':
              return cxx(extensions.generate_master_collection(folder, extensions_of(machines)))
          if step == 'extension_runtime':
-@@ -2582,3 +2589,8 @@ def main(argv=None, command=None):
+@@ -2601,3 +2608,8 @@ def main(argv=None, command=None):
          if created and args.out.exists():
              shutil.rmtree(args.out)
          return 1

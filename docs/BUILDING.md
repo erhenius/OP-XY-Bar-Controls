@@ -11,7 +11,7 @@ bar_dir="$PWD"
 sdk_dir="$bar_dir/../open-xy-bar-sdk"
 format_dir="$bar_dir/../xy-format"
 git clone https://github.com/etcetc000/open-xy.git "$sdk_dir"
-git -C "$sdk_dir" checkout --detach 5266e9065c01e52441dd2f0ac248068a47638a6a
+git -C "$sdk_dir" checkout --detach 487db4cc2617d2327ac4fb0579aa973763debd68
 python3 tools/prepare_sdk.py "$sdk_dir"
 git clone https://github.com/kmorrill/xy-format.git "$format_dir"
 git -C "$format_dir" checkout --detach b153d03e87b2808ea9ce11584379030c2303a019
@@ -40,7 +40,7 @@ python3 "$sdk_dir/sdk.py" build --extension "$bar_dir/extension/bar_controls" \
   --stock-os "$stock_os" --profiling off --out "$bar_dir/../bar-native-build"
 ```
 
-Toolchain and installation details are in the [pinned SDK build guide](https://github.com/etcetc000/open-xy/blob/5266e9065c01e52441dd2f0ac248068a47638a6a/docs/build.md).
+Toolchain and installation details are in the [pinned SDK build guide](https://github.com/etcetc000/open-xy/blob/487db4cc2617d2327ac4fb0579aa973763debd68/docs/build.md).
 
 ## Package for GitHub
 

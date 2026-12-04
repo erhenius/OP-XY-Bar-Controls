@@ -8,7 +8,7 @@ Play an eight-bar phrase from a single pattern. Hold **BAR** and press a numbere
 
 ## Staging review
 
-The `0.1.1-rc.1` candidate targets Open-XY SDK 1.35 at `5266e906`. See [the build guide](docs/BUILDING.md) for the candidate. The installation instructions below describe the previous public release.
+The `0.1.1-rc.2` candidate targets Open-XY SDK 1.38 at `487db4cc`. See [the build guide](docs/BUILDING.md) for the candidate. The installation instructions below describe the previous public release.
 
 ## Install
 

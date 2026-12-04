@@ -12,7 +12,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: etcetc000/open-xy
-          ref: 5266e9065c01e52441dd2f0ac248068a47638a6a
+          ref: 487db4cc2617d2327ac4fb0579aa973763debd68
           path: build/open-xy
           persist-credentials: false
       - uses: actions/checkout@v4
