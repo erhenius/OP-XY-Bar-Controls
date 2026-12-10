@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.1-rc.3
+
+Ported the standalone integration to Open-XY SDK 1.43 at `1059d7ae`. The SDK now supports extension-only collections directly. Native firmware and hardware verification are pending for this candidate.
+
 ## 0.1.1-rc.2
 
 Prepared the same Bar Controls behavior for Open-XY SDK 1.38 at `487db4cc`, with the extension-only collection change from open-xy PR #644. The host checks cover eight-bar editing and the cold reopen of 240 notes on each of eight instrument tracks. Native verification of this SDK revision is pending.

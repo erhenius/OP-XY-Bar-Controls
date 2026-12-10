@@ -25,13 +25,35 @@ extern "C" u32 sdk_bar_dense_load(u8*,const char*) __asm__("sdk_bar_dense_load")
 extern "C" u32 sdk_bar_dense_stock_load(u8*,const char*) __asm__("sdk_bar_dense_stock_load");
 extern bool bar_edit_page(unsigned,unsigned,Container*);
 extern int bar_edit_saved(void*,u8*,unsigned* = nullptr,unsigned = 3);
-extern "C" u32 sdk_project_kept(void*) {return 0;}
+// A mock player and lock pool share the 64 KiB companion with the real bar rows.
+extern u32 sdk_companion_reserved;
+static const u32 player_bytes = 128, lock_bytes = 64, kept_bytes = 32;
+static u32 lock_budget;
+extern "C" u32 sdk_project_kept(void*) {
+    const u32 section_budget = 64 * 1024 - 2048;
+    assert(lock_budget <= section_budget - player_bytes);
+    assert(sdk_companion_reserved == section_budget - lock_budget + lock_bytes + kept_bytes);
+    return 0;
+}
 extern "C" void sdk_project_loaded(const char*) {}
-extern "C" u32 sdk_project_locks_size(void*,u32) {return 0;}
+extern "C" u32 sdk_project_locks_size(void*,u32 budget) {lock_budget = budget; return lock_bytes;}
 extern "C" void sdk_project_locks_write(void*) {}
 extern "C" void sdk_project_locks_begin() {}
 extern "C" void sdk_project_locks_byte(u32) {}
 extern "C" void sdk_project_locks_loaded(void*,u32) {}
+extern "C" opxy::u32 sdk_project_players_size() { return player_bytes; }
+extern "C" void sdk_project_players_write(void*) {}
+extern "C" void sdk_project_players_begin() {}
+extern "C" void sdk_project_players_entry(opxy::u32) {}
+extern "C" void sdk_project_players_id(const char*, opxy::u32) {}
+extern "C" void sdk_project_players_state() {}
+extern "C" void sdk_project_players_byte(opxy::u32) {}
+extern "C" void sdk_project_players_end(opxy::u32) {}
+extern "C" void sdk_project_players_loaded(void*, opxy::u32) {}
+extern "C" opxy::u32 sdk_project_players_room(opxy::u32 room) { assert(room == lock_budget - lock_bytes); return kept_bytes; }
+extern "C" void sdk_project_players_part(opxy::u32) {}
+extern "C" void sdk_project_players_kept(opxy::u32, const char*, opxy::u32) {}
+extern "C" void sdk_project_players_words() {}
 static const CompanionMachine companions[] = {{nullptr,nullptr,nullptr,false}};
 const CompanionMachine* sdk_companion_machines = companions;
 extern "C" void sdk_machine_tables() {}
