@@ -8,9 +8,11 @@ Play an eight-bar phrase from a single pattern. Hold **BAR** and press a numbere
 
 **SDK 1.42 collection build.** The Open-XY 0.0.8 collection for OP-XY OS 1.2.1 includes the `bar_controls` extension. A fresh build reproduced the baseline firmware digest. For a standalone build, use this repository’s documented SDK requirements. [Collection build and verification](https://github.com/erhenius/OP-XY-Mic-Trigger/blob/c6eddfa88a5ca1095d13f3c20a773ff55aa68e36/docs/BUILDING.md#sdk-142-collection-build)
 
-## Staging review
+## SDK 1.43 review candidate
 
-The `0.1.1-rc.3` candidate targets Open-XY SDK 1.43 at `1059d7ae`. Build the candidate ZIP locally from this branch. See [the build guide](docs/BUILDING.md) for the candidate. The installation instructions below describe the previous public release.
+The standalone 0.1.1-rc.3 candidate targets SDK 1.43. The Windows Blackfin link passed, and the host tests reopened all 1,920 notes across eight tracks. Stock-backed firmware and device verification are pending. [SDK 1.43 changes and checks](https://github.com/erhenius/OP-XY-Bar-Controls/pull/1)
+
+Build the candidate ZIP from this branch using the [build guide](docs/BUILDING.md). The installation steps below cover the previous public release.
 
 ## Install
 
