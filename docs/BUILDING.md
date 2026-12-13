@@ -1,6 +1,6 @@
 # Building Bar Controls
 
-The repository root is a TE Builder extension source. The manifest in `extension-bundle.json` pins the SDK revision and the checksum of the Bar Controls integration patch. SDK 1.43 supports extension-only builds.
+The repository root is a TE Builder extension source. The manifest in `extension-bundle.json` pins the SDK revision and the checksum of the Bar Controls integration patch. SDK 1.45 supports extension-only builds.
 
 ## Prepare a standalone SDK
 
@@ -11,7 +11,7 @@ bar_dir="$PWD"
 sdk_dir="$bar_dir/../open-xy-bar-sdk"
 format_dir="$bar_dir/../xy-format"
 git clone https://github.com/etcetc000/open-xy.git "$sdk_dir"
-git -C "$sdk_dir" checkout --detach 1059d7ae510f6615bb988b99433f5817a9c36d83
+git -C "$sdk_dir" checkout --detach a87ae1662429d27744a6ec8d82a89a70ff5445ff
 python3 tools/prepare_sdk.py "$sdk_dir"
 git clone https://github.com/kmorrill/xy-format.git "$format_dir"
 git -C "$format_dir" checkout --detach b153d03e87b2808ea9ce11584379030c2303a019
@@ -40,7 +40,7 @@ python3 "$sdk_dir/sdk.py" build --extension "$bar_dir/extension/bar_controls" \
   --stock-os "$stock_os" --profiling off --out "$bar_dir/../bar-native-build"
 ```
 
-Toolchain and installation details are in the [pinned SDK build guide](https://github.com/etcetc000/open-xy/blob/1059d7ae510f6615bb988b99433f5817a9c36d83/docs/build.md).
+Toolchain and installation details are in the [pinned SDK build guide](https://github.com/etcetc000/open-xy/blob/a87ae1662429d27744a6ec8d82a89a70ff5445ff/docs/build.md).
 
 ## Package for GitHub
 

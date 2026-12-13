@@ -31,8 +31,9 @@ static const u32 player_bytes = 128, lock_bytes = 64, kept_bytes = 32;
 static u32 lock_budget;
 extern "C" u32 sdk_project_kept(void*) {
     const u32 section_budget = 64 * 1024 - 2048;
-    assert(lock_budget <= section_budget - player_bytes);
-    assert(sdk_companion_reserved == section_budget - lock_budget + lock_bytes + kept_bytes);
+    const u32 parts_room = 198; // SDK 1.45 reserves the parts notice before sizing locks.
+    assert(lock_budget <= section_budget - parts_room);
+    assert(sdk_companion_reserved == section_budget - lock_budget - parts_room + player_bytes + lock_bytes + kept_bytes);
     return 0;
 }
 extern "C" void sdk_project_loaded(const char*) {}
@@ -42,7 +43,7 @@ extern "C" void sdk_project_locks_begin() {}
 extern "C" void sdk_project_locks_byte(u32) {}
 extern "C" void sdk_project_locks_loaded(void*,u32) {}
 extern "C" opxy::u32 sdk_project_players_size() { return player_bytes; }
-extern "C" void sdk_project_players_write(void*) {}
+extern "C" unsigned sdk_project_players_write(void*) { return player_bytes; }
 extern "C" void sdk_project_players_begin() {}
 extern "C" void sdk_project_players_entry(opxy::u32) {}
 extern "C" void sdk_project_players_id(const char*, opxy::u32) {}
@@ -50,7 +51,7 @@ extern "C" void sdk_project_players_state() {}
 extern "C" void sdk_project_players_byte(opxy::u32) {}
 extern "C" void sdk_project_players_end(opxy::u32) {}
 extern "C" void sdk_project_players_loaded(void*, opxy::u32) {}
-extern "C" opxy::u32 sdk_project_players_room(opxy::u32 room) { assert(room == lock_budget - lock_bytes); return kept_bytes; }
+extern "C" opxy::u32 sdk_project_players_room(opxy::u32 room) { assert(room == kept_bytes || room == 256 * 1024 - 1024 - player_bytes); return kept_bytes; }
 extern "C" void sdk_project_players_part(opxy::u32) {}
 extern "C" void sdk_project_players_kept(opxy::u32, const char*, opxy::u32) {}
 extern "C" void sdk_project_players_words() {}
