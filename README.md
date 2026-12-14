@@ -6,15 +6,17 @@ Play an eight-bar phrase from a single pattern. Hold **BAR** and press a numbere
 
 *OCTET, track 4. This diagram uses the notes from the included project. The bright section marks the playing bar.*
 
-**SDK 1.42 collection build.** The Open-XY 0.0.8 collection for OP-XY OS 1.2.1 includes the `bar_controls` extension. A fresh build reproduced the baseline firmware digest. For a standalone build, use this repository’s documented SDK requirements. [Collection build and verification](https://github.com/erhenius/OP-XY-Mic-Trigger/blob/c6eddfa88a5ca1095d13f3c20a773ff55aa68e36/docs/BUILDING.md#sdk-142-collection-build)
+**Earlier SDK 1.42 collection.** The Open-XY 0.0.8 collection for OP-XY OS 1.2.1 includes the `bar_controls` extension. A fresh build reproduced the baseline firmware digest. For a standalone build, use this repository’s documented SDK requirements. [Collection build and verification](https://github.com/erhenius/OP-XY-Mic-Trigger/blob/c6eddfa88a5ca1095d13f3c20a773ff55aa68e36/docs/BUILDING.md#sdk-142-collection-build)
 
-## SDK 1.45 source candidate
+## SDK 1.46 source
+
+**[Download the SDK 1.46 source ZIP](https://github.com/erhenius/OP-XY-Bar-Controls/raw/refs/heads/main/release/Bar-Controls-0.1.1-rc.3.zip)** · [Open-XY v0.0.8.5](https://github.com/etcetc000/open-xy/tree/v0.0.8.5) · OP-XY OS 1.2.1
+
+The host checks passed. The Linux Blackfin development build matched a fresh rebuild. Hardware testing is pending. This package contains source code. Supply your own stock OS for the build.
 
 The standalone tests cover all eight tracks, playback and editing. A separate process reopened the project with all 1,920 notes intact. Follow the [build guide](docs/BUILDING.md) to generate the candidate ZIP from this branch.
 
-The [Open-XY 0.0.8.2 source](https://github.com/etcetc000/open-xy/tree/v0.0.8.2) is pinned at `a87ae166`. Native firmware and hardware checks remain pending for this revision. Earlier release ZIPs retain their original SDK requirements.
-
-## Install
+## Earlier SDK 1.17 release
 
 Use **Bar Controls 0.1.0** with **OP-XY OS 1.2.1** and **Open-XY SDK API 1.17**. Import the [Bar Controls source ZIP](release/Bar-Controls-0.1.0.zip). Select the extension, build and stage the firmware for your XY, then install through your usual device workflow. For building directly with Open-XY, see [Building from source](docs/BUILDING.md).
 
