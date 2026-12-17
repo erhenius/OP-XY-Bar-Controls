@@ -6,6 +6,8 @@ import subprocess
 import sys
 from tempfile import TemporaryDirectory
 
+from check_release import check_release
+
 p = argparse.ArgumentParser(description=__doc__)
 p.add_argument('sdk', type=Path)
 p.add_argument('xy_format', type=Path)
@@ -18,6 +20,7 @@ from xy.serialization import parse_image
 here = Path(__file__).resolve().parent
 sdk = args.sdk.resolve() / 'sdk'
 platform = sdk / 'platform' / 'opxy-1.2.1'
+check_release(sdk.parent, args.cxx)
 with TemporaryDirectory() as tmp:
     work = Path(tmp)
     shutil.copyfile(platform / 'bar_dense_probe.cpp', work / 'probe-under-test.cpp')

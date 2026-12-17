@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.1-rc.4
+
+- Keep the selected edit bar when BAR and a numbered key are released in either order. The SDK's queued control callback checks for a one-bar advance, including wraparound, after stock handles BAR release. A separate BAR tap still pages immediately.
+- Only restore a confirmed selection on the same project generation, track, pattern and bar count. The correction leaves the note banks alone.
+- Add a host regression through the SDK key queue. It simulates an unwanted stock advance. The trigger on a physical OP-XY still needs confirmation.
+
 ## 0.1.1-rc.3
 
 Ported the standalone integration to Open-XY SDK 1.43 at `1059d7ae`. The SDK now supports extension-only collections directly. Native firmware and hardware verification are pending for this candidate.

@@ -10,9 +10,9 @@ Play an eight-bar phrase from a single pattern. Hold **BAR** and press a numbere
 
 ## SDK 1.46 source
 
-**[Download the SDK 1.46 source ZIP](https://github.com/erhenius/OP-XY-Bar-Controls/raw/refs/heads/main/release/Bar-Controls-0.1.1-rc.3.zip)** · [Open-XY v0.0.8.5](https://github.com/etcetc000/open-xy/tree/v0.0.8.5) · OP-XY OS 1.2.1
+**[Download the SDK 1.46 source ZIP](https://github.com/erhenius/OP-XY-Bar-Controls/raw/refs/heads/main/release/Bar-Controls-0.1.1-rc.4.zip)** · [Open-XY v0.0.8.5](https://github.com/etcetc000/open-xy/tree/v0.0.8.5) · OP-XY OS 1.2.1
 
-The host checks passed. The Linux Blackfin development build matched a fresh rebuild. Hardware testing is pending. This package contains source code. Supply your own stock OS for the build.
+**0.1.1-rc.4** addresses an intermittent extra page advance on BAR release. Both release orders passed host tests with a simulated extra advance. Device confirmation is pending. This package contains source code. Supply your own stock OS for the build.
 
 The standalone tests cover all eight tracks, playback and editing. A separate process reopened the project with all 1,920 notes intact. Follow the [build guide](docs/BUILDING.md) to generate the candidate ZIP from this branch.
 
@@ -30,6 +30,8 @@ Use **Bar Controls 0.1.0** with **OP-XY OS 1.2.1** and **Open-XY SDK API 1.17**.
 | Hold Shift + BAR + accidental 1–9 or 0 | Choose a stock track scale. |
 | Shift + BAR + plus | Extend by copying a bar. In bars 5–8 the source is the corresponding bar from the first four. |
 | BAR + step | Set the partial length of the final bar. |
+
+Release BAR and the numbered key in either order. If you choose several bars during one hold, the last valid selection wins. You can tap BAR again immediately to advance once.
 
 The BAR strip indicates the selected edit bar. The right-edge badge shows the playing bar during playback and the edit bar while stopped. The communications menu stays clear.
 

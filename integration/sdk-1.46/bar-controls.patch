@@ -1,12 +1,17 @@
 diff --git a/sdk/include/opxy/bar_controls_input.hpp b/sdk/include/opxy/bar_controls_input.hpp
 new file mode 100644
-index 0000000000000000000000000000000000000000..2665dd3c43b96321cc0d80a9f0da84eb1f4a00bc
+index 0000000000000000000000000000000000000000..ba0bcf329fb0d6d0ee8232b5cd8847cdeb209486
 --- /dev/null
 +++ b/sdk/include/opxy/bar_controls_input.hpp
-@@ -0,0 +1,49 @@
+@@ -0,0 +1,54 @@
 +#pragma once
++#include <opxy/extension.hpp>
 +
 +namespace bar_controls {
++
++// Implemented by the selected Bar Controls platform service.
++void queued_control(const opxy::extensions::Context&, const opxy::extensions::Control&,
++                    const opxy::extensions::Actions&);
 +
 +// Physical order is 1 through 9, then 0. Stock uses the same order for scale.
 +inline unsigned accidental_index(unsigned key) {
@@ -143,10 +148,10 @@ index 0000000000000000000000000000000000000000..afff4ffd2b6bed75727aa20c037c88e8
 +}
 diff --git a/sdk/platform/opxy-1.2.1/bar_controls.cpp b/sdk/platform/opxy-1.2.1/bar_controls.cpp
 new file mode 100644
-index 0000000000000000000000000000000000000000..8c4b52ed505b0c4bf3865f1f36bde4cc4c6de3b9
+index 0000000000000000000000000000000000000000..98346368382c4ebf3a56201a634105e33c842744
 --- /dev/null
 +++ b/sdk/platform/opxy-1.2.1/bar_controls.cpp
-@@ -0,0 +1,59 @@
+@@ -0,0 +1,105 @@
 +#include "stock.hpp"
 +#include "note_container.hpp"
 +bool bar_edit_page(unsigned,unsigned,opxy::platform::notes::Container*);
@@ -165,16 +170,32 @@ index 0000000000000000000000000000000000000000..8c4b52ed505b0c4bf3865f1f36bde4cc
 +namespace {
 +using namespace opxy::platform;
 +
++const u32 bar_key = 25;
++
++// GUI only. Keep values across events, never a borrowed panel/event pointer.
++// A zero count means the last numbered selection no longer owns BAR-up.
++struct PagePin {
++    u32 track, page, count, project, generation, pattern;
++};
++PagePin pin;
++
++u32 current_pattern(u32 t) { return stock<u32(u32)>(0x8d586014)(t); }
++u32 edit_page(u32 t) { return stock<u32(u32)>(0x8d585fb4)(t); }
++void pin_editor(u32 t, u32 page) {
++    stock<void(u32, u32)>(0x8d587458)(t, page);
++    if (byte(kPlaying) || byte(kPlaying + 1)) *at<volatile u8>(kPlaying + 0x17) = 0;
++}
++
 +struct BarPanel {
 +    void* controller;
 +    const u32* event;
 +    u32 key() const { return event[0]; }
-+    bool bar_held() const { return stock<u32(u32)>(0x8d5b7d7c)(25) != 0; }
++    bool bar_held() const { return stock<u32(u32)>(0x8d5b7d7c)(bar_key) != 0; }
 +    void cancel_bar_tap() { static_cast<u8*>(controller)[8] = 0; }
 +    u32 track() const { return byte(kSelectedTrack); }
 +    bool shift_held() const { return opxy::platform::shift_held(); }
-+    u32 bar_count(u32 t) const { return stock<u32(u32)>(0x8d585fe4)(t); }
-+    bool ready() const { return !word(0x840a0528) && word(0x840a0524); }
++    static u32 bar_count(u32 t) { return stock<u32(u32)>(0x8d585fe4)(t); }
++    static bool ready() { return !word(0x840a0528) && word(0x840a0524); }
 +    bool copy_bar(u32 t, u32 source, u32 destination) {
 +        stock<void(u32, u32)>(0x8d5819cc)(t, source);
 +        return stock<u32(u32, u32)>(0x8d582680)(t, destination) != 0;
@@ -187,14 +208,44 @@ index 0000000000000000000000000000000000000000..8c4b52ed505b0c4bf3865f1f36bde4cc
 +            if (selected && bar_edit_page(t,page,selected))
 +                stock<void(u32)>(0x8d587668)(t); // Same dirty notification as stock step insertion.
 +        }
-+        stock<void(u32, u32)>(0x8d587458)(t, page);
-+        if (byte(kPlaying) || byte(kPlaying + 1)) *at<volatile u8>(kPlaying + 0x17) = 0;
++        pin_editor(t, page);
++        pin.count = 0;
++        if (!ready() || edit_page(t) != page) return;
++        const u32 count = bar_count(t);
++        if (page < count && count <= 8)
++            pin = {t, page, count, word(0x840a0524), word(0x840a0538), current_pattern(t)};
 +    }
 +    u32 original(bool shifted) const {
++        pin.count = 0;  // Scale or another stock operation supersedes navigation.
 +        return shifted ? sdk_bar_stock_shift_press(controller, event)
 +                       : sdk_bar_stock_press(controller, event);
 +    }
 +};
++}
++
++// The SDK calls this after stock processes the queued key. Keyboard keys
++// (including the numbered accidentals) have a separate, immediate path.
++void bar_controls::queued_control(const opxy::extensions::Context&,
++                                  const opxy::extensions::Control& key,
++                                  const opxy::extensions::Actions&) {
++    if (!pin.count) return;
++    if (key.pressed) {
++        pin.count = 0;  // New BAR hold, length edit, track change or other control.
++        return;
++    }
++    if (key.key != bar_key) return;
++    const PagePin held = pin;
++    pin.count = 0;  // Consume once, even if a stale or disabled release is rejected.
++    if (!key.accepted || key.modifier != opxy::extensions::keys::none ||
++        !BarPanel::ready() || byte(kSelectedTrack) != held.track ||
++        word(0x840a0524) != held.project || word(0x840a0538) != held.generation ||
++        !held.pattern || current_pattern(held.track) != held.pattern ||
++        BarPanel::bar_count(held.track) != held.count || held.count < 2) return;
++
++    // Repair just the extra stock step, including last-to-first wrap. Replaying
++    // select_page() would also exchange dense notes and dirty the project again.
++    const u32 next = held.page + 1 == held.count ? 0 : held.page + 1;
++    if (edit_page(held.track) == next) pin_editor(held.track, held.page);
 +}
 +
 +u32 sdk_bar_press(void* controller, const u32* event) {

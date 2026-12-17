@@ -27,7 +27,13 @@ python3 tests/check_playback.py "$sdk_dir" "$format_dir"
 python3 tests/check_companion.py "$sdk_dir" "$format_dir"
 ```
 
-These checks cover gestures, bar indication, playback rows, edit capacity, BAR and LED inputs, and project save and reopen. The companion tests exercise the production codec with host substitutes for the stock device calls.
+`check_playback.py` also runs `check_release.py`. It sends BAR through the SDK control queue and numbered keys through the BAR panel. A stock test double optionally advances the page on release. The tests cover all 16 tracks, each valid bar in one- to eight-bar patterns, both release orders, stopped and playing transport, and an immediate follow-up tap.
+
+The other checks cover gestures, bar indication, playback rows, edit capacity, BAR and LED inputs, and project save and reopen. The companion tests exercise the production codec with host substitutes for the stock device calls.
+
+## On-device check for 0.1.1-rc.4
+
+Use a disposable eight-bar pattern. With playback stopped, select bar 3 and release the number first. Repeat with BAR first. Try quick and slow releases. Do the same while playing, reading the edit strip rather than the playback badge. Check bar 8 for wraparound, and choose 2 then 6 during one BAR hold. The edit bar should stay on the last selection. A separate BAR tap should advance exactly once. Confirm Shift + BAR + a number still selects track scale.
 
 ## Build firmware
 
@@ -44,4 +50,4 @@ Toolchain and installation details are in the [pinned SDK build guide](https://g
 
 ## Package for GitHub
 
-Run `python3 tools/package_manager.py` from the repository root to generate the TE Builder source ZIP and its checksum in `release/`. Run `python3 tools/package_manager.py --check` to compare the archive with the checkout. The GitHub workflow runs this check and the host tests. The new archive is a review candidate pending native verification.
+Run `python3 tools/package_manager.py` from the repository root to generate the TE Builder source ZIP and its checksum in `release/`. Run `python3 tools/package_manager.py --check` to compare the archive with the checkout. The GitHub workflow runs this check and the host tests. Device verification is separate from the host tests and module link.
