@@ -4,7 +4,7 @@ The repository root is a TE Builder extension source. The manifest in `extension
 
 ## Prepare a standalone SDK
 
-Run from the Bar Controls repository root with Git, Python 3.11 or later, and a C++11 host compiler. Use a fresh SDK checkout.
+Run from the Bar Controls repository root with Git, Python 3.11 or later, and a C++17 host compiler. Use a fresh SDK checkout.
 
 ```sh
 bar_dir="$PWD"

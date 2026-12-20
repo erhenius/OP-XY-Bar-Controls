@@ -32,7 +32,7 @@ def check_release(sdk, cxx):
         generate_extension(work, ext)
         generate_collection(work, [ext], input_features=False)
         exe = work / 'bar-test'
-        subprocess.run([cxx, '-std=c++11', '-O2', '-Wall', '-Wextra', '-Werror',
+        subprocess.run([cxx, '-std=c++17', '-O2', '-Wall', '-Wextra', '-Werror',
                         '-DOPXY_PLAIN_EXTENSIONS', '-I', str(work), '-I', str(sdk / 'sdk/include'),
                         '-I', str(sdk / 'sdk/platform'), '-I', str(platform),
                         str(root / 'tests/bar_release.cpp'), '-o', str(exe)], check=True)

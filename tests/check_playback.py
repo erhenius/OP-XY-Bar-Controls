@@ -36,7 +36,7 @@ with TemporaryDirectory() as tmp:
         path.write_bytes(image[span.start:span.end])
         payloads.append(path)
     exe = work / 'check'
-    subprocess.run([args.cxx, '-std=c++11','-O2','-Wall','-Wextra','-Werror',
+    subprocess.run([args.cxx, '-std=c++17','-O2','-Wall','-Wextra','-Werror',
                     '-I', str(work), '-I', str(here), '-I', str(sdk/'include'), '-I', str(platform),
                     str(here/'dense_playback.cpp'), '-o', str(exe)], check=True)
     subprocess.run([exe, *payloads], check=True)

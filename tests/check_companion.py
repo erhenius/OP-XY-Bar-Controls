@@ -41,7 +41,7 @@ with TemporaryDirectory() as name:
     stock=stock.replace('word(kTicks96),','static_cast<u32>(word(kTicks96)),')
     (d/'stock.hpp').write_text(stock)
     exe=d/'check'
-    subprocess.run(['c++','-std=c++11','-O2','-Wall','-Werror','-I'+str(d),
+    subprocess.run(['c++','-std=c++17','-O2','-Wall','-Werror','-I'+str(d),
                     '-I'+str(platform),'-I'+str(sdk/'sdk/include'),'-I'+str(sdk/'tests/fixtures'),
                     str(d/'test.cpp'),str(d/'probe.cpp'),str(d/'display.cpp'),str(generated),'-o',str(exe)],check=True)
     rows=d/'seed.bin'
