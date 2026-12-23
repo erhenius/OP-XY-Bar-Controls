@@ -1,5 +1,17 @@
 # Bar Controls for OP-XY
 
+## SDK 2 development on main
+
+[Open-XY SDK 2 · 387f6132](https://github.com/etcetc000/open-xy/commit/387f61321ff725949a370529003f1bffd57339d8) · [SDK 1.46 source](https://github.com/erhenius/OP-XY-Bar-Controls/tree/ff17297b0d160c4c7563d7afafe0a50013d9ae3a)
+
+The four host tests cover button handling, length, display and the playback badge. Edit-bar selection still needs a device service. See [Open-XY #666](https://github.com/etcetc000/open-xy/issues/666). The check uses only the companion headers in a temporary SDK copy. The existing standalone firmware package stays on SDK 1.46.
+
+With the pinned SDK in a sibling folder named `open-xy`, run this check from the repository root.
+
+```sh
+python3.12 -IB tools/check_sdk2.py ../open-xy
+```
+
 Play an eight-bar phrase from a single pattern. Hold **BAR** and press a numbered accidental to jump straight to a bar. A small badge at the right edge follows the transport, so you can edit one bar and still see which bar is sounding.
 
 ![OCTET track 4 piano roll across eight bars, with the playing bar highlighted](docs/OCTET.gif)
@@ -8,9 +20,9 @@ Play an eight-bar phrase from a single pattern. Hold **BAR** and press a numbere
 
 **Earlier SDK 1.42 collection.** The Open-XY 0.0.8 collection for OP-XY OS 1.2.1 includes the `bar_controls` extension. A fresh build reproduced the baseline firmware digest. For a standalone build, use this repository’s documented SDK requirements. [Collection build and verification](https://github.com/erhenius/OP-XY-Mic-Trigger/blob/c6eddfa88a5ca1095d13f3c20a773ff55aa68e36/docs/BUILDING.md#sdk-142-collection-build)
 
-## SDK 1.46 source
+## Legacy SDK 1.46 source
 
-**[Download the SDK 1.46 source ZIP](https://github.com/erhenius/OP-XY-Bar-Controls/raw/refs/heads/main/release/Bar-Controls-0.1.1-rc.4.zip)** · [Open-XY v0.0.8.5](https://github.com/etcetc000/open-xy/tree/v0.0.8.5) · OP-XY OS 1.2.1
+**[Download the SDK 1.46 source ZIP](https://github.com/erhenius/OP-XY-Bar-Controls/raw/ff17297b0d160c4c7563d7afafe0a50013d9ae3a/release/Bar-Controls-0.1.1-rc.4.zip)** · [Open-XY v0.0.8.5](https://github.com/etcetc000/open-xy/tree/v0.0.8.5) · OP-XY OS 1.2.1
 
 **0.1.1-rc.4** addresses an intermittent extra page advance on BAR release. Both release orders passed host tests with a simulated extra advance. Device confirmation is pending. This package contains source code. Supply your own stock OS for the build.
 
