@@ -1,18 +1,8 @@
 # Bar Controls for OP-XY
 
-## SDK 2 development on main
-
-[Open-XY SDK 2 · 387f6132](https://github.com/etcetc000/open-xy/commit/387f61321ff725949a370529003f1bffd57339d8) · [SDK 1.46 source](https://github.com/erhenius/OP-XY-Bar-Controls/tree/ff17297b0d160c4c7563d7afafe0a50013d9ae3a)
-
-The four host tests cover button handling, length, display and the playback badge. Edit-bar selection still needs a device service. See [Open-XY #666](https://github.com/etcetc000/open-xy/issues/666). The check uses only the companion headers in a temporary SDK copy. The existing standalone firmware package stays on SDK 1.46.
-
-With the pinned SDK in a sibling folder named `open-xy`, run this check from the repository root.
-
-```sh
-python3.12 -IB tools/check_sdk2.py ../open-xy
-```
-
 Play an eight-bar phrase from a single pattern. Hold **BAR** and press a numbered accidental to jump straight to a bar. A small badge at the right edge follows the transport, so you can edit one bar and still see which bar is sounding.
+
+**[SDK 2 source and host checks](sdk2/README.md)** · The SDK 2 navigation tests cover both key release orders and unavailable bars. Device use still needs the [edit-page service](https://github.com/etcetc000/open-xy/issues/666). The downloads and playing instructions below describe the SDK 1.46 release unless marked otherwise.
 
 ![OCTET track 4 piano roll across eight bars, with the playing bar highlighted](docs/OCTET.gif)
 

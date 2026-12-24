@@ -1,6 +1,6 @@
 # Building Bar Controls
 
-> For current development, use the [SDK 2 checks on main](../README.md). The packaging and device instructions below refer to earlier releases. For the 1.46 build, start from the [matching source](https://github.com/erhenius/OP-XY-Bar-Controls/tree/ff17297b0d160c4c7563d7afafe0a50013d9ae3a).
+> For current development, use the [SDK 2 source and host checks](../sdk2/README.md). The packaging and device instructions below refer to earlier releases. For the 1.46 build, start from the [matching source](https://github.com/erhenius/OP-XY-Bar-Controls/tree/ff17297b0d160c4c7563d7afafe0a50013d9ae3a).
 
 The repository root is a TE Builder extension source. The manifest in `extension-bundle.json` pins the SDK revision and the checksum of the Bar Controls integration patch. SDK 1.46 supports extension-only builds.
 
