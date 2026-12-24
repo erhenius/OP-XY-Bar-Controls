@@ -1,0 +1,11 @@
+{
+  "id": "bar_controls",
+  "name": "Bar Controls",
+  "sdk": "^2.0",
+  "description": "Local SDK 2 BAR selection service. Requires an editor provider for hardware.",
+  "claims": [],
+  "actions": [],
+  "platformExtensions": [
+    "platform/bar_navigation"
+  ]
+}

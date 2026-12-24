@@ -32,11 +32,11 @@ assert(invalidCases == 10752 && !skipped);
 // disposition in isolation, independent of the mock panel's eight keys.
 for (unsigned pos = 0; pos <= 11; ++pos) {
     panel[8] = 1;
-    assert(!navigation.press(port, pos, false, false) && panel[8]);
-    assert(!navigation.press(port, pos, true, true));
+    assert(!bar_controls::v2::immediate(pos, false, false) && panel[8]);
+    assert(!bar_controls::v2::immediate(pos, true, true));
     assert(bool(panel[8]) == (pos == 0 || pos > 10));
     if (pos == 9 || pos == 10) {
         panel[8] = 1;
-        assert(!navigation.press(port, pos, true, false) && panel[8]);
+        assert(!bar_controls::v2::immediate(pos, true, false) && panel[8]);
     }
 }

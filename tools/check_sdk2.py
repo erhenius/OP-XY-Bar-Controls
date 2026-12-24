@@ -26,7 +26,7 @@ def main():
     if subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=sdk, text=True).strip() != SDK:
         raise SystemExit("Expected Open-XY " + SDK)
     sys.path[:0] = [str(sdk), str(sdk/"tests")]
-    from tooling import platform_files
+    from tooling import local_platform, platform_files
     from tooling.extensions import extension_at, generate_collection, generate_extension
     from test_extension_runtime import map_stock
     spec = json.loads((ROOT / "extension-bundle.json").read_bytes())
@@ -34,6 +34,9 @@ def main():
     patch = ROOT / patch_info["path"]
     if hashlib.sha256(patch.read_bytes()).hexdigest() != patch_info["sha256"]:
         raise SystemExit("Companion source checksum mismatch")
+    local = ROOT/"sdk2/bar_controls"
+    run(sys.executable, "-B", "sdk.py", "test", "--extension", local,
+        "--allow-local-platform-extensions", "--no-cpu", "--host-cxx", args.cxx, cwd=sdk)
     with tempfile.TemporaryDirectory(prefix="bar-sdk2-") as tmp:
         work = Path(tmp)
         # Read only the three source units used by the legacy test. No native
@@ -73,9 +76,9 @@ def main():
                 flags.append("-no-pie")
         includes = (work, target, ROOT / "sdk2", ROOT / "sdk2/tests", sdk/"sdk/include", sdk/"sdk/platform", *platform_files.INCLUDES)
         binary = work/"test-release"
-        def check(name):
+        def check(name, *units):
             print(name, flush=True)
-            run(args.cxx, "-std=c++17", *flags, *("-I"+str(p) for p in includes), test, "-o", binary, cwd=sdk)
+            run(args.cxx, "-std=c++17", *flags, *("-I"+str(p) for p in includes), test, *units, "-o", binary, cwd=sdk)
             run(binary, cwd=work)
 
         check("Existing BAR release handler through the SDK 2 queue")
@@ -85,9 +88,17 @@ def main():
             "opxy::u32 sdk_bar_press(void*, const opxy::u32*);\n"
             "opxy::u32 sdk_bar_shift_press(void*, const opxy::u32*);\n")
         case = case.replace("if (failures[0] || failures[1])", "if (cases != 4608 || failures[0] || failures[1])")
-        case = case.replace(split, '#include "QueueAdapter.hpp"\n' + split)
+        case = case.replace(split, '#include "QueueAdapter.hpp"\n' + split +
+                            '\n    assert(bar_controls::v2::connect({readEditor, cancelTap, selectPage, restorePage}));')
         test.write_text(case.rstrip()[:-1] + '\n#include "Unavailable.inc"\n}\n')
-        check("SDK 2 navigation with editor doubles")
+        with local_platform.session([{"extension": str(local)}], True) as stage:
+            ext = extension_at(local)
+            generate_extension(work, ext)
+            generate_collection(work, [ext], input_features=False)
+            includes = (work, local, ROOT/"sdk2/tests", *local_platform.headers(local),
+                        sdk/"sdk/include", sdk/"sdk/platform", *platform_files.INCLUDES)
+            check("SDK 2 local service through the generated queue",
+                  *(path for path, _ in stage.units.values()))
 
 
 if __name__ == "__main__":

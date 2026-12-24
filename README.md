@@ -2,7 +2,7 @@
 
 Play an eight-bar phrase from a single pattern. Hold **BAR** and press a numbered accidental to jump straight to a bar. A small badge at the right edge follows the transport, so you can edit one bar and still see which bar is sounding.
 
-**[SDK 2 source and host checks](sdk2/README.md)** · The SDK 2 navigation tests cover both key release orders and unavailable bars. Device use still needs the [edit-page service](https://github.com/etcetc000/open-xy/issues/666). The downloads and playing instructions below describe the SDK 1.46 release unless marked otherwise.
+**[SDK 2 local prototype and checks](sdk2/README.md)** · The standalone navigation service is in development. Its host tests cover both key release orders and unavailable bars. Device use still needs the [edit-page service](https://github.com/etcetc000/open-xy/issues/666). The downloads and playing instructions below describe the SDK 1.46 release unless marked otherwise.
 
 ![OCTET track 4 piano roll across eight bars, with the playing bar highlighted](docs/OCTET.gif)
 
