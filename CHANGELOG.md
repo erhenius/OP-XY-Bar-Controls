@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.2.0
+
+Bar Controls now keeps the selected edit bar when you release BAR and the numbered key in either order. The fix includes wraparound from bar 8 to 1. A separate BAR tap still advances once.
+
+**Requires a BAR1-capable base** such as Liminal Operator RC2. Standard Open-XY 0.9.0 and RC1 lack BAR1. The module loads at startup and uses no machine number or AUX slot. Morph is optional.
+
+- On a compatible base, copy `bar_controls.xymod` to `open-xy/modules/`, enable `modules.bar_controls.enabled` in your existing `open-xy/settings.json` and restart. Keep your other entries and state file.
+- The ZIP includes the module, source, SDK integration, tests and instructions. It contains no firmware. Back up each project with its matching .oxy and any player companions.
+- The skip fix was confirmed on XY2 running RC2. The stable module has identical executable sections. Existing RC2 users can keep their module.
+- The separate, standalone base patch passed host tests. It has not been tested on a device independently of RC2.
+
 ## 0.1.1-rc.4
 
 - Keep the selected edit bar when BAR and a numbered key are released in either order. The SDK's queued control callback checks for a one-bar advance, including wraparound, after stock handles BAR release. A separate BAR tap still pages immediately.

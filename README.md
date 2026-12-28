@@ -1,16 +1,6 @@
 # Bar Controls for OP-XY
 
-## SDK 2 development on main
-
-[Open-XY SDK 2 · 387f6132](https://github.com/etcetc000/open-xy/commit/387f61321ff725949a370529003f1bffd57339d8) · [SDK 1.46 source](https://github.com/erhenius/OP-XY-Bar-Controls/tree/ff17297b0d160c4c7563d7afafe0a50013d9ae3a)
-
-The four host tests cover button handling, length, display and the playback badge. Edit-bar selection still needs a device service. See [Open-XY #666](https://github.com/etcetc000/open-xy/issues/666). The check uses only the companion headers in a temporary SDK copy. The existing standalone firmware package stays on SDK 1.46.
-
-With the pinned SDK in a sibling folder named `open-xy`, run this check from the repository root.
-
-```sh
-python3.12 -IB tools/check_sdk2.py ../open-xy
-```
+**0.2.0 · SDK 2** &nbsp; [Download the module and source](https://github.com/erhenius/OP-XY-Bar-Controls/raw/main/release/Bar-Controls-0.2.0.zip) · [Install or build](sdk2/README.md) · [Release notes](CHANGELOG.md)
 
 Play an eight-bar phrase from a single pattern. Hold **BAR** and press a numbered accidental to jump straight to a bar. A small badge at the right edge follows the transport, so you can edit one bar and still see which bar is sounding.
 
@@ -18,19 +8,19 @@ Play an eight-bar phrase from a single pattern. Hold **BAR** and press a numbere
 
 *OCTET, track 4. This diagram uses the notes from the included project. The bright section marks the playing bar.*
 
-**Earlier SDK 1.42 collection.** The Open-XY 0.0.8 collection for OP-XY OS 1.2.1 includes the `bar_controls` extension. A fresh build reproduced the baseline firmware digest. For a standalone build, use this repository’s documented SDK requirements. [Collection build and verification](https://github.com/erhenius/OP-XY-Mic-Trigger/blob/c6eddfa88a5ca1095d13f3c20a773ff55aa68e36/docs/BUILDING.md#sdk-142-collection-build)
+## What changed in 0.2.0
 
-## Legacy SDK 1.46 source
+**The edit bar stays where you put it.** Hold BAR, press a numbered accidental, then release either key first. A separate tap on BAR still advances once. The fix was confirmed on an OP-XY running Liminal Operator RC2.
 
-**[Download the SDK 1.46 source ZIP](https://github.com/erhenius/OP-XY-Bar-Controls/raw/ff17297b0d160c4c7563d7afafe0a50013d9ae3a/release/Bar-Controls-0.1.1-rc.4.zip)** · [Open-XY v0.0.8.5](https://github.com/etcetc000/open-xy/tree/v0.0.8.5) · OP-XY OS 1.2.1
+**Check your base first.** The module requires the **BAR1 service** in Liminal Operator RC2 or a compatible build. Standard Open-XY 0.9.0 and Liminal Operator RC1 lack this service. The standalone [SDK patch and build instructions](sdk2/README.md) are included for developers. Morph is optional. This release contains no OS image.
 
-**0.1.1-rc.4** addresses an intermittent extra page advance on BAR release. Both release orders passed host tests with a simulated extra advance. Device confirmation is pending. This package contains source code. Supply your own stock OS for the build.
+## Install on a compatible base
 
-The standalone tests cover all eight tracks, playback and editing. A separate process reopened the project with all 1,920 notes intact. Follow the [build guide](docs/BUILDING.md) to generate the candidate ZIP from this branch.
+1. Back up your projects and the existing `open-xy` folder. Save a copy of the previous module if present.
+2. Place [bar_controls.xymod](release/bar_controls.xymod) in `open-xy/modules/`. In `open-xy/settings.json`, set `modules.bar_controls.enabled` to `true`. Keep all other entries and `state.json` intact.
+3. Restart the OP-XY. Bar Controls loads at startup. It uses no AUX slot or instrument number. Try BAR + 2 on a track with at least two bars.
 
-## Earlier SDK 1.17 release
-
-Use **Bar Controls 0.1.0** with **OP-XY OS 1.2.1** and **Open-XY SDK API 1.17**. Import the [Bar Controls source ZIP](release/Bar-Controls-0.1.0.zip). Select the extension, build and stage the firmware for your XY, then install through your usual device workflow. For building directly with Open-XY, see [Building from source](docs/BUILDING.md).
+Already using the working RC2 module? You can keep it. The executable code is identical.
 
 ## Play and edit
 
@@ -61,6 +51,6 @@ The XY writes two files under the same name. The **.xy** stores the ordinary pro
 
 Copy [OCTET.xy](fixtures/OCTET.xy) and [OCTET.oxy](fixtures/OCTET.oxy) together into your XY’s projects folder. Press Play. The 114 BPM loop uses eight stock instrument presets and starts with 1,918 notes. Tracks 4 and 5 each have one slot left. The [OCTET guide](docs/OCTET.md) walks through filling both and reopening the result.
 
-## Release and source
+## Source and compatibility
 
-The first public release promotes the hardware-tested dev.12 implementation. Read the [release notes](CHANGELOG.md), [build instructions](docs/BUILDING.md), and [component licenses](LICENSES/README.md).
+Use [sdk2/](sdk2/) for current development. The root `extension/` and `extension-bundle.json` remain the earlier builder inputs. [SDK 1.46 source ZIP](https://github.com/erhenius/OP-XY-Bar-Controls/raw/main/release/Bar-Controls-0.1.1-rc.4.zip) · [Earlier builds](https://github.com/erhenius/OP-XY-Bar-Controls/raw/main/docs/BUILDING.md) · [Licenses](LICENSES/README.md)
